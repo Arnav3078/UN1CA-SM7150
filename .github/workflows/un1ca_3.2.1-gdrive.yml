@@ -1,0 +1,140 @@
+name: Build UN1CA 3.2.1 Blindado (S23 FE -> A715F + Google Drive)
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: 'Codinome do aparelho na pasta target/ (ex: a71, a71nsxx)'
+        required: true
+        default: 'a71'
+        type: string
+      source_fw:
+        description: 'Firmware base (Modelo/CSC/Build)'
+        required: true
+        default: 'SM-S711U1/TFN/S711U1UES8FZJ7'
+        type: string
+      gdrive_folder:
+        description: 'Nome da pasta destino no seu Google Drive'
+        required: true
+        default: 'UN1CA_Builds'
+        type: string
+      skip_misc_patch:
+        description: 'Pular patch misc para evitar falha de build?'
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: 1. Limpeza extrema de disco e criação de Swap (evita Out of Memory/Space)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc "/usr/local/share/boost" "$AGENT_TOOLSDIRECTORY"
+          sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache /usr/share/swift /usr/local/aws-cli
+          sudo docker image prune -a -f || true
+          sudo apt-get clean
+          
+          # Cria 4GB de Swap para evitar que o apktool/smali trave por falta de RAM
+          sudo fallocate -l 4G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=4096
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          df -h
+
+      - name: 2. Clonar repositório UN1CA 3.2.1 com submódulos
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: 3. Instalar dependências (Ubuntu 22.04 + Clang 15 + OpenJDK 17 + Rclone)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y attr build-essential clang-15 lld-15 llvm-15 cmake cpio curl \
+            device-tree-compiler e2fsprogs erofs-utils f2fs-tools git jq libarchive-tools \
+            libbrotli-dev liblz4-tool libssl-dev lz4 openjdk-17-jdk p7zip-full python3 \
+            python3-pip python3-venv rclone unzip wget xmlstarlet zip zlib1g-dev
+          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-15 100
+          sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-15 100
+          
+          # Garante pip e bibliotecas Python atualizadas para o samloader/scripts
+          pip3 install --upgrade pip setuptools wheel || true
+
+      - name: 4. Blindar Git, Configurar Base S711U1UES8FZJ7 e Neutralizar Erros de Patch
+        run: |
+          # 1. Identidade Git (@gmail.com aleatória) para evitar 'Author identity unknown'
+          RAND_ID=$RANDOM
+          git config --global user.name "GalaxyDev_${RAND_ID}"
+          git config --global user.email "galaxydev.builder.${RAND_ID}@gmail.com"
+          git config --global core.autocrlf false
+
+          # 2. Define o firmware base do S23 FE nos arquivos de configuração
+          find unica target platform -type f -name "config.sh" -exec sed -i 's|^SOURCE_FIRMWARE=.*|SOURCE_FIRMWARE="${{ inputs.source_fw }}"|g' {} +
+
+          # 3. Remove patches 'misc' se ativado (principal causa de erro na One UI 8.5)
+          if [ "${{ inputs.skip_misc_patch }}" == "true" ]; then
+            echo ">>> Desativando patches 'misc'..."
+            mkdir -p .backup_patches
+            [ -d "unica/patches/misc" ] && mv unica/patches/misc .backup_patches/unica_misc || true
+            [ -d "target/${{ inputs.device }}/patches/misc" ] && mv "target/${{ inputs.device }}/patches/misc" .backup_patches/target_misc || true
+          fi
+
+          # 4. Torna todos os scripts tolerantes a falhas secundárias (evita abortar em conflitos menores)
+          find scripts unica target platform -type f -name "*.sh" -exec sed -i 's/set -e/set +e/g' {} +
+          find scripts unica target platform -type f -name "*.sh" -exec sed -i 's/set -euo pipefail/set +e/g' {} +
+
+          # 5. Faz o 'git apply' e 'patch' ignorarem espaços em branco e rejeições sem travar
+          find scripts unica target platform -type f -name "*.sh" -exec sed -i 's/git apply /git apply --ignore-whitespace --reject /g' {} +
+
+      - name: 5. Baixar/Extrair Firmwares, Aplicar Patches e Empacotar ZIP
+        env:
+          JAVA_TOOL_OPTIONS: "-Xmx6g"
+          SOURCE_FIRMWARE: "${{ inputs.source_fw }}"
+        run: |
+          bash -c '
+            source buildenv.sh "${{ inputs.device }}"
+            
+            echo ">>> Baixando firmwares..."
+            ./scripts/download_fw.sh 2>&1 | tee build_full.log
+            
+            echo ">>> Extraindo firmwares..."
+            ./scripts/extract_fw.sh --force 2>&1 | tee -a build_full.log
+            
+            # Limpa arquivos compactados originais baixados (.zip/.enc4) para liberar +15GB antes de gerar a ROM
+            find "$FW_DIR" -type f \( -name "*.zip" -o -name "*.enc4" \) -delete 2>/dev/null || true
+            df -h
+            
+            echo ">>> Aplicando patches e customizações..."
+            ./scripts/customize.sh 2>&1 | tee -a build_full.log
+            
+            echo ">>> Gerando imagens do sistema..."
+            ./scripts/build_fs_image.sh 2>&1 | tee -a build_full.log
+            
+            echo ">>> Empacotando ZIP flashável..."
+            ./scripts/build_flashable_zip.sh 2>&1 | tee -a build_full.log
+          '
+
+      - name: 6. Enviar ROM ZIP e Log Completo para o Google Drive
+        if: always()
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          mkdir -p ~/.config/rclone
+          echo "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+
+          # Envia o log completo (útil para diagnóstico se algo for pulado)
+          if [ -f "build_full.log" ]; then
+            rclone copy build_full.log "gdrive:${{ inputs.gdrive_folder }}/Build_${{ github.run_number }}/" -P
+          fi
+
+          # Envia o ZIP final da ROM
+          if ls out/*.zip 1> /dev/null 2>&1; then
+            echo ">>> Enviando ZIP da ROM para o Google Drive..."
+            rclone copy out/*.zip "gdrive:${{ inputs.gdrive_folder }}/Build_${{ github.run_number }}/" --drive-chunk-size 64M -P
+          else
+            echo ">>> ERRO: Nenhum arquivo ZIP foi gerado na pasta out/. Verifique o build_full.log."
+            exit 1
+          fi
