@@ -15,8 +15,9 @@ SMALI_PATCH "system" "system/framework/framework.jar" \
 # shellcheck disable=SC2016
 # Disable RescueParty
 SMALI_PATCH "system" "system/framework/services.jar" \
-    "smali/com/android/server/SecRescueParty.smali" "null" \
-    'secRescuePartyRegisterHealthObserver(Landroid/content/Context;)V'
+    "smali/com/android/server/SecRescueParty.smali" "return" \
+    '-$$Nest$smgetSecRescueLevel(Ljava/lang/String;)I' \
+    '0'
 
 # Better model detection in FreecessController
 SMALI_PATCH "system" "system/framework/services.jar" \
@@ -24,3 +25,25 @@ SMALI_PATCH "system" "system/framework/services.jar" \
     '<clinit>()V' \
     'ro.product.model' \
     'ro.product.vendor.model'
+
+# Bypass root checks in StorageManagerService
+SMALI_PATCH "system" "system/framework/services.jar" \
+    "smali/com/android/server/StorageManagerService.smali" "return" \
+    'isRootedDevice()Z' 'false'
+
+# Bypass ICD verification in samsungkeystoreutils
+SMALI_PATCH "system" "system/framework/samsungkeystoreutils.jar" \
+    "smali/com/samsung/android/security/keystore/AttestParameterSpec.smali" "return" \
+    'isVerifiableIntegrity()Z' 'true'
+
+# Disable SAK and DRK integrity verification in DarManagerService
+SMALI_PATCH "system" "system/framework/services.jar" \
+    "smali/com/android/server/knox/dar/DarManagerService.smali" "return" \
+    'checkDeviceIntegrity([Ljava/security/cert/Certificate;)Z' 'true'
+SMALI_PATCH "system" "system/framework/services.jar" \
+    "smali/com/android/server/knox/dar/DarManagerService.smali" "return" \
+    'isDeviceRootKeyInstalled()Z' 'true'
+
+SMALI_PATCH "system" "system/framework/services.jar" \
+    "smali/com/android/server/SecRescueParty.smali" "null" \
+    'secRescuePartyRegisterHealthObserver(Landroid/content/Context;)V'
