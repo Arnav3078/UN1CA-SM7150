@@ -1,0 +1,12 @@
+/system u:object_r:system_file:s0
+/system/etc u:object_r:system_file:s0
+/system/etc/default\-permissions u:object_r:system_file:s0
+/system/etc/default\-permissions/vought\-services\-notifications\.xml u:object_r:system_file:s0
+/system/etc/init u:object_r:system_file:s0
+/system/etc/init/init\.fonts\.rc u:object_r:system_file:s0
+/system/etc/permissions u:object_r:system_file:s0
+/system/etc/permissions/privapp\-permissions\-vought\-galaxy\-ai\.xml u:object_r:system_file:s0
+/system/etc/vought_app_profile\.conf u:object_r:system_file:s0
+/system/priv\-app u:object_r:system_file:s0
+/system/priv\-app/VoughtServices u:object_r:system_file:s0
+/system/priv\-app/VoughtServices/VoughtServices\.apk u:object_r:system_file:s0

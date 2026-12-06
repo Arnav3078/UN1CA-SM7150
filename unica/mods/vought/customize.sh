@@ -14,6 +14,13 @@ if [ -d "$MODPATH/SystemUI.apk/smali_classes6" ]; then
     cp -a "$MODPATH/SystemUI.apk/smali_classes6" "$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk/smali_classes6"
 fi
 
+# Prevent DEX 64K method limit overflow in SystemUI.apk classes3.dex
+if [ -d "$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk/smali_classes3/com/android/systemui/screencapture" ]; then
+    mkdir -p "$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk/smali_classes6/com/android/systemui"
+    mv "$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk/smali_classes3/com/android/systemui/screencapture" \
+        "$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk/smali_classes6/com/android/systemui/"
+fi
+
 # Add VoughtServices and system files
 ADD_TO_WORK_DIR "$MODPATH" "system" "priv-app/VoughtServices/VoughtServices.apk" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "etc/default-permissions/vought-services-notifications.xml" 0 0 644 "u:object_r:system_file:s0"
@@ -29,20 +36,21 @@ ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/init/vought-multiuser.rc" 0 0 644 "
 ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/vought-services/vought-static-supervisor.sh" 0 0 755 "u:object_r:system_file:s0"
 
 # Generate 20 floating_feature variants for Animation type, AOD transition, and Fullscreen AOD
-SYS_EXT_DIR="$WORK_DIR/$(GET_SYSTEM_EXT)"
-VARIANTS_DIR="$SYS_EXT_DIR/etc/vought-feature-variants"
-BASE_FF="$WORK_DIR/system/system/etc/floating_feature.xml"
-mkdir -p "$VARIANTS_DIR"
-
 if $TARGET_OS_BUILD_SYSTEM_EXT_PARTITION; then
+    SYS_EXT_DIR="$WORK_DIR/system_ext"
     EXT_FC="$WORK_DIR/configs/file_context-system_ext"
     EXT_FS="$WORK_DIR/configs/fs_config-system_ext"
     EXT_PREFIX=""
 else
+    SYS_EXT_DIR="$WORK_DIR/system/system/system_ext"
     EXT_FC="$WORK_DIR/configs/file_context-system"
     EXT_FS="$WORK_DIR/configs/fs_config-system"
     EXT_PREFIX="system/system_ext/"
 fi
+
+VARIANTS_DIR="$SYS_EXT_DIR/etc/vought-feature-variants"
+BASE_FF="$WORK_DIR/system/system/etc/floating_feature.xml"
+mkdir -p "$VARIANTS_DIR"
 
 sed -i "/vought-feature-variants/d" "$EXT_FC" "$EXT_FS"
 echo "/${EXT_PREFIX}etc/vought-feature-variants u:object_r:system_file:s0" >> "$EXT_FC"
@@ -150,6 +158,8 @@ if ! grep -q "(type vought_control)" "$EXT_SELINUX_DIR/system_ext_sepolicy.cil";
 
 (allow priv_app_36 vought_control_socket (sock_file (write)))
 (allow priv_app_36 vought_control (unix_stream_socket (connectto)))
+(allow system_app vought_control_socket (sock_file (write)))
+(allow system_app vought_control (unix_stream_socket (connectto)))
 
 (allow vought_control binder_device (lnk_file (read getattr)))
 (allow vought_control servicemanager (binder (call transfer)))

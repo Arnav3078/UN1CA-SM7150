@@ -1,0 +1,12 @@
+system 0 0 755 capabilities=0x0
+system/etc 0 0 755 capabilities=0x0
+system/etc/default-permissions 0 0 755 capabilities=0x0
+system/etc/default-permissions/vought-services-notifications.xml 0 0 644 capabilities=0x0
+system/etc/init 0 0 755 capabilities=0x0
+system/etc/init/init.fonts.rc 0 0 644 capabilities=0x0
+system/etc/permissions 0 0 755 capabilities=0x0
+system/etc/permissions/privapp-permissions-vought-galaxy-ai.xml 0 0 644 capabilities=0x0
+system/etc/vought_app_profile.conf 0 0 644 capabilities=0x0
+system/priv-app 0 0 755 capabilities=0x0
+system/priv-app/VoughtServices 0 0 755 capabilities=0x0
+system/priv-app/VoughtServices/VoughtServices.apk 0 0 644 capabilities=0x0
