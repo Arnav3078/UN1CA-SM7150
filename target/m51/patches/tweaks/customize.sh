@@ -375,12 +375,12 @@ chmod 644 "$WORK_DIR/system/system/priv-app/SamsungSmartSuggestions/SamsungSmart
 LOG_STEP_OUT
 
 LOG_STEP_IN "- Setting One UI 9.5 and MediaCodec compatibility properties"
-SET_PROP "system" "ro.build.version.oneui" "90500"
-SET_PROP "system" "ro.build.version.sep" "180500"
-SET_PROP "product" "ro.build.version.oneui" "90500"
-SET_PROP "product" "ro.build.version.sep" "180500"
-SET_PROP "vendor" "ro.build.version.oneui" "90500"
-SET_PROP "vendor" "ro.build.version.sep" "180500"
+SET_PROP "system" "ro.build.version.oneui" "90000"
+SET_PROP "system" "ro.build.version.sep" "180000"
+SET_PROP "product" "ro.build.version.oneui" "90000"
+SET_PROP "product" "ro.build.version.sep" "180000"
+SET_PROP "vendor" "ro.build.version.oneui" "90000"
+SET_PROP "vendor" "ro.build.version.sep" "180000"
 
 SET_PROP "system" "media.stagefright.thumbnail.prefer_hw_codecs" "true"
 SET_PROP "vendor" "media.stagefright.thumbnail.prefer_hw_codecs" "true"

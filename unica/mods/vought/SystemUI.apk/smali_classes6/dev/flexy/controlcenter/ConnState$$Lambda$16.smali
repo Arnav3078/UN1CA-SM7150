@@ -1,0 +1,44 @@
+.class final synthetic Ldev/flexy/controlcenter/ConnState$$Lambda$16;
+.super Ljava/lang/Object;
+.source "ConnState.java"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field private final arg$1:Z
+
+
+# direct methods
+.method private constructor <init>(Z)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-boolean p1, p0, Ldev/flexy/controlcenter/ConnState$$Lambda$16;->arg$1:Z
+
+    return-void
+.end method
+
+.method public static lambdaFactory$(Z)Ljava/lang/Runnable;
+    .locals 1
+
+    new-instance v0, Ldev/flexy/controlcenter/ConnState$$Lambda$16;
+
+    invoke-direct {v0, p0}, Ldev/flexy/controlcenter/ConnState$$Lambda$16;-><init>(Z)V
+
+    return-object v0
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 1
+
+    iget-boolean v0, p0, Ldev/flexy/controlcenter/ConnState$$Lambda$16;->arg$1:Z
+
+    invoke-static {v0}, Ldev/flexy/controlcenter/ConnState;->lambda$toggleVpn$12(Z)V
+
+    return-void
+.end method

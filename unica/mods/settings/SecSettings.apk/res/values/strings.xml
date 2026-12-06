@@ -109,4 +109,12 @@
     <string name="carbon_qwen_test_success_title">Local Inference Test</string>
     <string name="carbon_qwen_test_success_msg">Model: Qwen 2.5 0.5B (GGUF Q4_K_M)\nStatus: Ready in storage\nAcceleration: Snapdragon 730G (Hexagon 688 DSP + Adreno 618)\n\nLocal inference engine ready for on-device summaries.</string>
 
+    <string name="vought_ui_settings_title">UI customizations</string>
+    <string name="vought_ui_settings_summary">Dynamic Island, fonts, AOD, phone image, hide IMEI</string>
+    <string name="vought_motion_settings_title">Animation settings</string>
+    <string name="vought_motion_settings_summary">FluidMotion presets, Quick Panel, Notification and Unlock tuning</string>
+    <string name="vought_island_settings_title">Dynamic Island settings</string>
+    <string name="vought_island_settings_summary">Appearance, position, animations, notifications and live activities</string>
+    <string name="vought_advanced_settings_title">Advanced customizations</string>
+    <string name="vought_advanced_settings_summary">Bixby, Dual Messenger cloning, Galaxy AI, Multi-user, Device profile</string>
 </resources>

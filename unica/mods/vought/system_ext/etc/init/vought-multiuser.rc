@@ -1,0 +1,7 @@
+on property:persist.vought.multiuser_enabled=1
+    setprop fw.max_users 5
+    setprop fw.show_multiuserui 1
+
+on property:persist.vought.multiuser_enabled=0
+    setprop fw.max_users 5
+    setprop fw.show_multiuserui 0

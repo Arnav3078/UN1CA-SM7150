@@ -67,3 +67,89 @@
 
     return p0
 .end method
+.method public final onPreferenceTreeClick(Landroidx/preference/Preference;)Z
+    .locals 3
+
+    invoke-virtual {p1}, Landroidx/preference/Preference;->getKey()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "vought_ui_settings"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    const-string v0, "ui"
+
+    const-string v1, "UI customizations"
+
+    goto :goto_0
+
+    :cond_0
+    const-string v1, "vought_motion_settings"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1
+
+    const-string v0, "motion"
+
+    const-string v1, "Animation settings"
+
+    goto :goto_0
+
+    :cond_1
+    const-string v1, "vought_island_settings"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_2
+
+    const-string v0, "island"
+
+    const-string v1, "Dynamic Island settings"
+
+    goto :goto_0
+
+    :cond_2
+    const-string v1, "vought_advanced_settings"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_3
+
+    const-string v0, "advanced"
+
+    const-string v1, "Advanced customizations"
+
+    :goto_0
+    invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->getContext()Landroid/content/Context;
+
+    move-result-object v2
+
+    invoke-static {v2, v0, v1}, Lid/local/romhook/ssrmpatch/NativeSettingsFragment;->destination(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+
+    move-result-object v0
+
+    invoke-virtual {p0, v0}, Landroidx/fragment/app/Fragment;->startActivity(Landroid/content/Intent;)V
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_3
+    invoke-super {p0, p1}, Lcom/android/settings/dashboard/DashboardFragment;->onPreferenceTreeClick(Landroidx/preference/Preference;)Z
+
+    move-result v0
+
+    return v0
+.end method

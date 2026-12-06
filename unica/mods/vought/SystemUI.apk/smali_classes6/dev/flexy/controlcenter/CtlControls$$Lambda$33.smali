@@ -1,0 +1,50 @@
+.class final synthetic Ldev/flexy/controlcenter/CtlControls$$Lambda$33;
+.super Ljava/lang/Object;
+.source "CtlControls.java"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# static fields
+.field private static final instance:Ldev/flexy/controlcenter/CtlControls$$Lambda$33;
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 1
+
+    new-instance v0, Ldev/flexy/controlcenter/CtlControls$$Lambda$33;
+
+    invoke-direct {v0}, Ldev/flexy/controlcenter/CtlControls$$Lambda$33;-><init>()V
+
+    sput-object v0, Ldev/flexy/controlcenter/CtlControls$$Lambda$33;->instance:Ldev/flexy/controlcenter/CtlControls$$Lambda$33;
+
+    return-void
+.end method
+
+.method private constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public static lambdaFactory$()Ljava/lang/Runnable;
+    .locals 1
+
+    sget-object v0, Ldev/flexy/controlcenter/CtlControls$$Lambda$33;->instance:Ldev/flexy/controlcenter/CtlControls$$Lambda$33;
+
+    return-object v0
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 0
+
+    invoke-static {}, Ldev/flexy/controlcenter/CtlControls;->lambda$kinds$3()V
+
+    return-void
+.end method
