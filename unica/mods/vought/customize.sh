@@ -8,6 +8,15 @@ if [ -d "$MODPATH/framework.jar/smali_classes9" ]; then
     rm -rf "$APKTOOL_DIR/system/framework/framework.jar/smali_classes9"
     cp -a "$MODPATH/framework.jar/smali_classes9" "$APKTOOL_DIR/system/framework/framework.jar/smali_classes9"
 fi
+# Rename SemFloatingFeature original methods so StaticNativeBlur wrappers don't duplicate them
+FF_SMALI="$APKTOOL_DIR/system/framework/framework.jar/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali"
+if [ -f "$FF_SMALI" ]; then
+    sed -i 's|^\.method public whitelist getBoolean(Ljava/lang/String;)Z|.method public whitelist voughtOriginal_getBoolean(Ljava/lang/String;)Z|' "$FF_SMALI"
+    sed -i 's|^\.method public whitelist getBoolean(Ljava/lang/String;Z)Z|.method public whitelist voughtOriginal_getBoolean(Ljava/lang/String;Z)Z|' "$FF_SMALI"
+    sed -i 's|^\.method public whitelist getString(Ljava/lang/String;)Ljava/lang/String;|.method public whitelist voughtOriginal_getString(Ljava/lang/String;)Ljava/lang/String;|' "$FF_SMALI"
+    sed -i 's|^\.method public whitelist getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;|.method public whitelist voughtOriginal_getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;|' "$FF_SMALI"
+fi
+
 
 if [ -d "$MODPATH/SystemUI.apk/smali_classes6" ]; then
     rm -rf "$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk/smali_classes6"

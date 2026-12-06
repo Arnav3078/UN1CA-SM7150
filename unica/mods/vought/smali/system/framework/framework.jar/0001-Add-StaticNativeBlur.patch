@@ -1,5 +1,6 @@
---- a/smali_classes4/android/view/SurfaceControl$Transaction.smali
-+++ b/smali_classes4/android/view/SurfaceControl$Transaction.smali
+diff -ruN m51_fw_orig/smali_classes4/android/view/SurfaceControl$Transaction.smali m51_fw_new/smali_classes4/android/view/SurfaceControl$Transaction.smali
+--- a/smali_classes4/android/view/SurfaceControl$Transaction.smali	2026-12-06 14:12:57.524933875 +0000
++++ b/smali_classes4/android/view/SurfaceControl$Transaction.smali	2026-12-06 16:10:32.054285815 +0000
 @@ -1770,17 +1770,26 @@
  .end method
  
@@ -33,7 +34,7 @@
  .end method
  
  .method public blacklist setBorderSettings(Landroid/view/SurfaceControl;Landroid/gui/BorderSettings;)Landroid/view/SurfaceControl$Transaction;
-@@ -5687,3 +5696,32 @@
+@@ -5687,3 +5696,18 @@
      :cond_2
      return-void
  .end method
@@ -52,22 +53,9 @@
 +    return-object p0
 +.end method
 +
-+.method public blacklist voughtOriginal_setBlurRegionsEx(Landroid/view/SurfaceControl;[Landroid/view/SemBlurRegionData;)Landroid/view/SurfaceControl$Transaction;
-+    .locals 4
-+
-+    invoke-virtual {p0, p1}, Landroid/view/SurfaceControl$Transaction;->checkPreconditions(Landroid/view/SurfaceControl;)V
-+
-+    iget-wide v0, p0, Landroid/view/SurfaceControl$Transaction;->mNativeObject:J
-+
-+    iget-wide v2, p1, Landroid/view/SurfaceControl;->mNativeObject:J
-+
-+    invoke-static {v0, v1, v2, v3, p2}, Landroid/view/SurfaceControl;->-$$Nest$smnativeSetBlurRegionsEx(JJ[Landroid/view/SemBlurRegionData;)V
-+
-+    return-object p0
-+.end method
-+
---- a/smali_classes4/android/view/View.smali
-+++ b/smali_classes4/android/view/View.smali
+diff -ruN m51_fw_orig/smali_classes4/android/view/View.smali m51_fw_new/smali_classes4/android/view/View.smali
+--- a/smali_classes4/android/view/View.smali	2026-12-06 14:12:57.827343636 +0000
++++ b/smali_classes4/android/view/View.smali	2026-12-06 16:10:29.917257459 +0000
 @@ -12919,6 +12919,10 @@
      :cond_3
      sget-boolean v0, Lcom/samsung/android/rune/CoreRune;->FW_WINDOW_BLUR_SUPPORTED:Z
@@ -90,8 +78,9 @@
      if-eqz p1, :cond_8
  
      iget-object p1, p0, Landroid/view/View;->mBlurInfo:Landroid/view/SemBlurInfo;
---- a/smali_classes4/android/view/ViewRootImpl.smali
-+++ b/smali_classes4/android/view/ViewRootImpl.smali
+diff -ruN m51_fw_orig/smali_classes4/android/view/ViewRootImpl.smali m51_fw_new/smali_classes4/android/view/ViewRootImpl.smali
+--- a/smali_classes4/android/view/ViewRootImpl.smali	2026-12-06 14:12:57.863369131 +0000
++++ b/smali_classes4/android/view/ViewRootImpl.smali	2026-12-06 16:10:29.932027267 +0000
 @@ -21073,6 +21073,10 @@
  
      sget-boolean v2, Lcom/samsung/android/rune/CoreRune;->FW_WINDOW_BLUR_SNAPSHOT_AFTER_PREDRAW:Z
@@ -114,8 +103,9 @@
      if-eqz v0, :cond_4
  
      iput-boolean v1, p0, Landroid/view/ViewRootImpl;->mBlurAfterPreDraw:Z
---- a/smali_classes5/com/android/internal/app/AlertController.smali
-+++ b/smali_classes5/com/android/internal/app/AlertController.smali
+diff -ruN m51_fw_orig/smali_classes5/com/android/internal/app/AlertController.smali m51_fw_new/smali_classes5/com/android/internal/app/AlertController.smali
+--- a/smali_classes5/com/android/internal/app/AlertController.smali	2026-12-06 14:12:55.739952506 +0000
++++ b/smali_classes5/com/android/internal/app/AlertController.smali	2026-12-06 16:10:29.934632168 +0000
 @@ -2465,6 +2465,10 @@
  
      sget-boolean v5, Lcom/samsung/android/rune/CoreRune;->FW_WINDOW_BLUR_SUPPORTED:Z
@@ -127,8 +117,9 @@
      if-eqz v5, :cond_24
  
      if-eqz v2, :cond_24
---- a/smali_classes5/com/android/internal/app/samsung/SemBlurHelper.smali
-+++ b/smali_classes5/com/android/internal/app/samsung/SemBlurHelper.smali
+diff -ruN m51_fw_orig/smali_classes5/com/android/internal/app/samsung/SemBlurHelper.smali m51_fw_new/smali_classes5/com/android/internal/app/samsung/SemBlurHelper.smali
+--- a/smali_classes5/com/android/internal/app/samsung/SemBlurHelper.smali	2026-12-06 14:12:55.987171574 +0000
++++ b/smali_classes5/com/android/internal/app/samsung/SemBlurHelper.smali	2026-12-06 16:10:29.934801568 +0000
 @@ -196,6 +196,10 @@
  
      sget-boolean v0, Lcom/samsung/android/rune/CoreRune;->FW_WINDOW_BLUR_SUPPORTED:Z
@@ -140,8 +131,9 @@
      if-eqz v0, :cond_0
  
      invoke-direct {p0}, Lcom/android/internal/app/samsung/SemBlurHelper;->createBlurInfoBuilder()Landroid/view/SemBlurInfo$Builder;
---- a/smali_classes5/com/android/internal/graphics/drawable/BackgroundBlurDrawable$Aggregator.smali
-+++ b/smali_classes5/com/android/internal/graphics/drawable/BackgroundBlurDrawable$Aggregator.smali
+diff -ruN m51_fw_orig/smali_classes5/com/android/internal/graphics/drawable/BackgroundBlurDrawable$Aggregator.smali m51_fw_new/smali_classes5/com/android/internal/graphics/drawable/BackgroundBlurDrawable$Aggregator.smali
+--- a/smali_classes5/com/android/internal/graphics/drawable/BackgroundBlurDrawable$Aggregator.smali	2026-12-06 14:12:56.126257756 +0000
++++ b/smali_classes5/com/android/internal/graphics/drawable/BackgroundBlurDrawable$Aggregator.smali	2026-12-06 16:10:29.934938868 +0000
 @@ -188,6 +188,10 @@
  
      sget-boolean v0, Lcom/samsung/android/rune/CoreRune;->FW_WINDOW_BLUR_SNAPSHOT_AFTER_PREDRAW:Z
@@ -164,8 +156,9 @@
      if-eqz v0, :cond_1
  
      iget-object v0, p0, Lcom/android/internal/graphics/drawable/BackgroundBlurDrawable$Aggregator;->mTmpBlurRegionsForFrame:[Lcom/android/internal/graphics/drawable/BackgroundBlurDrawable$BlurRegion;
---- a/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali
-+++ b/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali
+diff -ruN m51_fw_orig/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali m51_fw_new/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali
+--- a/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali	2026-12-06 14:12:56.642498489 +0000
++++ b/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali	2026-12-06 16:10:30.816596603 +0000
 @@ -685,3 +685,88 @@
  
      return-object p0
@@ -254,4 +247,4 @@
 +
 +    return-object v0
 +.end method
-+
+
