@@ -159,7 +159,7 @@ diff -ruN m51_fw_orig/smali_classes5/com/android/internal/graphics/drawable/Back
 diff -ruN m51_fw_orig/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali m51_fw_new/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali
 --- a/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali	2026-12-06 14:12:56.642498489 +0000
 +++ b/smali_classes6/com/samsung/android/feature/SemFloatingFeature.smali	2026-12-06 16:10:30.816596603 +0000
-@@ -685,3 +685,88 @@
+@@ -685,3 +685,87 @@
  
      return-object p0
  .end method
