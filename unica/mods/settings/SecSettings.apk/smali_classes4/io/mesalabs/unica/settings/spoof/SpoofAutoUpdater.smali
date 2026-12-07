@@ -37,6 +37,106 @@
     return-void
 .end method
 
+.method public static fetchAndInstallKeybox(Landroid/content/Context;Ljava/lang/String;)Z
+    .locals 4
+
+    const/4 v0, 0x0
+
+    if-eqz p0, :cond_4
+
+    if-eqz p1, :cond_4
+
+    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    :try_start_0
+    invoke-static {p1}, Lio/mesalabs/unica/settings/spoof/SpoofAutoUpdater;->fetchString(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v1, "\\s*(?=<)|(?<=>)\\s*"
+
+    const-string v2, ""
+
+    invoke-virtual {p1, v1, v2}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {p0, p1}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->validateXml(Landroid/content/Context;Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_1
+
+    return v0
+
+    :cond_1
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v1
+
+    const-string v2, "unica_keybox_data"
+
+    invoke-static {v1, v2}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-static {v1, v2, p1}, Landroid/provider/Settings$Secure;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
+
+    invoke-static {p0}, Lio/mesalabs/unica/settings/keybox/KeyboxUtils;->verifyKeybox(Landroid/content/Context;)I
+
+    move-result p1
+
+    const/4 v2, 0x1
+
+    if-ne p1, v2, :cond_3
+
+    if-eqz v3, :cond_2
+
+    const-string p0, "unica_keybox_data"
+
+    invoke-static {v1, p0, v3}, Landroid/provider/Settings$Secure;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
+
+    :cond_2
+    return v0
+
+    :cond_3
+    const-string p1, "persist.sys.unica.keybox"
+
+    const-string v1, "true"
+
+    invoke-static {p1, v1}, Landroid/os/SemSystemProperties;->set(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-static {p0}, Lio/mesalabs/unica/settings/pif/PIFUtils;->killGMS(Landroid/content/Context;)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return v2
+
+    :catch_0
+    move-exception p0
+
+    const-string p1, "UnicaSpoofAuto"
+
+    const-string v1, "Keybox URL fetch failed"
+
+    invoke-static {p1, v1, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    :cond_4
+    :goto_0
+    return v0
+.end method
+
 .method private static fetchString(Ljava/lang/String;)Ljava/lang/String;
     .locals 4
     .annotation system Ldalvik/annotation/Throws;
@@ -272,15 +372,15 @@
 
     invoke-virtual {v1}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 
-    move-result-object v1
+    move-result-object v4
 
     const-string v2, "unica_keybox_data"
 
-    invoke-static {v1, v2}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v4, v2}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
 
-    if-eqz v1, :cond_1
+    if-eqz v1, :cond_try_fetch
 
     invoke-virtual {v1}, Ljava/lang/String;->isEmpty()Z
 
@@ -288,7 +388,7 @@
 
     if-eqz v1, :cond_0
 
-    goto :goto_0
+    goto :cond_try_fetch
 
     :cond_0
     iget-object v1, p0, Lio/mesalabs/unica/settings/spoof/SpoofAutoUpdater;->mContext:Landroid/content/Context;
@@ -301,6 +401,33 @@
 
     if-ne v1, v2, :cond_1
 
+    const-string v2, "unica_keybox_url"
+
+    invoke-static {v4, v2}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_disable
+
+    invoke-virtual {v1}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v2
+
+    if-nez v2, :cond_disable
+
+    iget-object v2, p0, Lio/mesalabs/unica/settings/spoof/SpoofAutoUpdater;->mContext:Landroid/content/Context;
+
+    invoke-static {v2, v1}, Lio/mesalabs/unica/settings/spoof/SpoofAutoUpdater;->fetchAndInstallKeybox(Landroid/content/Context;Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_disable
+
+    const/4 v2, 0x1
+
+    return v2
+
+    :cond_disable
     const-string v1, "persist.sys.unica.keybox"
 
     const-string v3, "false"
@@ -312,10 +439,35 @@
     const-string v3, "Revoked keybox detected; disabled keybox spoofing to preserve DEVICE integrity"
 
     invoke-static {v1, v3}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
+
+    const/4 v2, 0x1
+
+    return v2
+
+    :cond_try_fetch
+    const-string v2, "unica_keybox_url"
+
+    invoke-static {v4, v2}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_1
+
+    invoke-virtual {v1}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v2
+
+    if-nez v2, :cond_1
+
+    iget-object v2, p0, Lio/mesalabs/unica/settings/spoof/SpoofAutoUpdater;->mContext:Landroid/content/Context;
+
+    invoke-static {v2, v1}, Lio/mesalabs/unica/settings/spoof/SpoofAutoUpdater;->fetchAndInstallKeybox(Landroid/content/Context;Ljava/lang/String;)Z
+
+    move-result v0
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
-    return v2
+    return v0
 
     :catch_0
     move-exception v1
@@ -327,7 +479,6 @@
     invoke-static {v2, v3, v1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
     :cond_1
-    :goto_0
     return v0
 .end method
 

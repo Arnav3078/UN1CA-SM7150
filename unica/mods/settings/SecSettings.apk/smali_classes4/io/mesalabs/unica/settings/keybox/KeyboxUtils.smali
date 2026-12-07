@@ -504,7 +504,7 @@
     return-void
 .end method
 
-.method private static validateXml(Landroid/content/Context;Ljava/lang/String;)Z
+.method public static validateXml(Landroid/content/Context;Ljava/lang/String;)Z
     .locals 22
 
     move-object/from16 v1, p0
@@ -904,9 +904,7 @@
     move/from16 v21, v13
 
     # Require NumberOfKeyboxes >= 1 (v5 is 1)
-    if-lt v11, v5, :cond_check_keys
-
-    goto :cond_f
+    if-ge v11, v5, :cond_f
 
     :cond_check_keys
     # Check ECDSA: has_ecdsa_cert (v20) && has_ecdsa_privkey (v21)
@@ -1072,7 +1070,7 @@
     .end sparse-switch
 .end method
 
-.method private static verifyKeybox(Landroid/content/Context;)I
+.method public static verifyKeybox(Landroid/content/Context;)I
     .locals 10
 
     const-string v0, "Exception: "

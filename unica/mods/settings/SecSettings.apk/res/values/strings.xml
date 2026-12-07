@@ -123,4 +123,6 @@
     <string name="unica_banking_shield_summary">Hide root, debug, bootloader and custom ROM traces from banking apps</string>
     <string name="unica_spoof_auto_title">Auto-update PIF &amp; verify Keybox</string>
     <string name="unica_spoof_auto_summary">Automatically keep Play Integrity fingerprint fresh and guard against revoked keyboxes</string>
+    <string name="unica_keybox_fetch_title">Fetch Keybox from URL</string>
+    <string name="unica_keybox_fetch_summary">Download, validate, and CRL-verify a keybox.xml URL</string>
 </resources>

@@ -6,6 +6,7 @@
     <com.samsung.android.settings.widget.SecInsetCategoryPreference />
     <SecSwitchPreference android:title="@string/unica_keybox_title" android:key="unica_keybox" android:summary="@string/summary_placeholder" settings:controller="io.mesalabs.unica.settings.keybox.KeyboxPreferenceController" />
     <SecPreference android:title="@string/unica_keybox_load_title" android:key="unica_keybox_load" />
+    <SecPreference android:title="@string/unica_keybox_fetch_title" android:key="unica_keybox_fetch" android:summary="@string/unica_keybox_fetch_summary" settings:controller="io.mesalabs.unica.settings.keybox.KeyboxFetchPreferenceController" />
     <SecPreference android:title="@string/unica_keybox_clear_title" android:key="unica_keybox_clear" settings:controller="io.mesalabs.unica.settings.keybox.KeyboxClearPreferenceController" />
     <com.samsung.android.settings.widget.SecInsetCategoryPreference />
     <SecSwitchPreference android:title="@string/unica_pif_title" android:key="unica_pif" android:summary="@string/summary_placeholder" settings:controller="io.mesalabs.unica.settings.pif.PIFPreferenceController" />
