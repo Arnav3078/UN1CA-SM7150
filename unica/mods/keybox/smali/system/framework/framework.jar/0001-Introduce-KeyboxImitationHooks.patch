@@ -767,7 +767,7 @@ new file mode 100644
 index 00000000..a705d18c
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali
-@@ -0,0 +1,742 @@
+@@ -0,0 +1,759 @@
 +.class Lio/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider;
 +.super Ljava/lang/Object;
 +.source "KeyProviderManager.java"
@@ -947,15 +947,32 @@ index 00000000..a705d18c
 +    :try_start_0
 +    invoke-virtual {p1}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 +
-+    move-result-object p1
++    move-result-object v2
 +
 +    const-string v1, "unica_keybox_data"
 +
-+    const/4 v2, 0x0
-+
-+    invoke-static {p1, v1, v2}, Landroid/provider/Settings$Secure;->getStringForUser(Landroid/content/ContentResolver;Ljava/lang/String;I)Ljava/lang/String;
++    invoke-static {v2, v1}, Landroid/provider/Settings$Global;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object p1
++
++    if-eqz p1, :cond_sec_fb
++
++    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
++
++    move-result-object v3
++
++    invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
++
++    move-result v3
++
++    if-eqz v3, :cond_kb_ok
++
++    :cond_sec_fb
++    invoke-static {v2, v1}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    :cond_kb_ok
 +
 +    if-eqz p1, :cond_a
 +
@@ -9981,7 +9998,7 @@ new file mode 100644
 index 00000000..c6bc67e8
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/KeyboxUtils.smali
-@@ -0,0 +1,2372 @@
+@@ -0,0 +1,2395 @@
 +.class final Lio/mesalabs/unica/KeyboxUtils;
 +.super Ljava/lang/Object;
 +.source "KeyboxUtils.java"
@@ -10283,7 +10300,7 @@ index 00000000..c6bc67e8
 +.end method
 +
 +.method static blacklist fetchPrivateKeyFromKeybox(Ljava/lang/String;)Ljava/security/PrivateKey;
-+    .locals 2
++    .locals 3
 +    .annotation system Ldalvik/annotation/Throws;
 +        value = {
 +            Ljava/lang/Exception;
@@ -10314,11 +10331,34 @@ index 00000000..c6bc67e8
 +    move-result-object v0
 +
 +    :goto_0
++    :try_start_0
 +    invoke-static {v0, p0}, Lio/mesalabs/unica/KeyboxUtils;->parsePrivateKey(Ljava/lang/String;Ljava/lang/String;)Ljava/security/PrivateKey;
++
++    move-result-object p0
++    :try_end_0
++    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
++
++    return-object p0
++
++    :catch_0
++    move-exception v1
++
++    const-string v2, "EC"
++
++    invoke-virtual {v2, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p0
++
++    if-nez p0, :cond_throw
++
++    invoke-static {v0, v2}, Lio/mesalabs/unica/KeyboxUtils;->parsePrivateKey(Ljava/lang/String;Ljava/lang/String;)Ljava/security/PrivateKey;
 +
 +    move-result-object p0
 +
 +    return-object p0
++
++    :cond_throw
++    throw v1
 +.end method
 +
 +.method static blacklist generateKeyPair(Lio/mesalabs/unica/KeyboxChainGenerator$KeyGenParameters;)Ljava/security/KeyPair;

@@ -200,7 +200,7 @@ new file mode 100644
 index 00000000..7126a143
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/HideDeveloperStatusUtils.smali
-@@ -0,0 +1,384 @@
+@@ -0,0 +1,386 @@
 +.class public final Lio/mesalabs/unica/HideDeveloperStatusUtils;
 +.super Ljava/lang/Object;
 +.source "HideDeveloperStatusUtils.java"
@@ -297,9 +297,7 @@ index 00000000..7126a143
 +    :cond_0
 +    const-string v0, "unica_hide_dev_list"
 +
-+    const/4 v1, 0x0
-+
-+    invoke-static {p0, v0, v1}, Landroid/provider/Settings$Secure;->getStringForUser(Landroid/content/ContentResolver;Ljava/lang/String;I)Ljava/lang/String;
++    invoke-static {p0, v0}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
 +
 +    move-result-object p0
 +
@@ -462,39 +460,38 @@ index 00000000..7126a143
 +    goto :goto_0
 +
 +    :cond_0
-+    const-string v1, "unica_hide_dev"
-+
-+    const/4 v2, 0x1
-+
-+    const/4 v0, 0x0
-+
-+    invoke-static {p0, v1, v2, v0}, Landroid/provider/Settings$System;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
-+
-+    move-result v1
-+
-+    if-eq v1, v2, :cond_1
-+
-+    return v0
-+
-+    :cond_1
 +    sget-object v1, Lio/mesalabs/unica/HideDeveloperStatusUtils;->settingsToHide:Ljava/util/Set;
 +
 +    invoke-interface {v1, p2}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
 +
 +    move-result p2
 +
-+    if-nez p2, :cond_2
++    if-nez p2, :cond_1
 +
 +    return v0
 +
-+    :cond_2
++    :cond_1
++    const/4 v2, 0x1
++
 +    invoke-static {}, Lcom/android/internal/os/BankingShield;->isActive()Z
 +
 +    move-result p2
 +
-+    if-eqz p2, :cond_check_list
++    if-eqz p2, :cond_2
 +
 +    return v2
++
++    :cond_2
++    :try_start_0
++    const-string v1, "unica_hide_dev"
++
++    invoke-static {p0, v1, v2}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result v1
++
++    if-eq v1, v2, :cond_check_list
++
++    return v0
 +
 +    :cond_check_list
 +    invoke-static {p0}, Lio/mesalabs/unica/HideDeveloperStatusUtils;->getApps(Landroid/content/ContentResolver;)Ljava/util/Set;
@@ -513,8 +510,13 @@ index 00000000..7126a143
 +    invoke-interface {p0, p1}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
 +
 +    move-result p0
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
 +    return p0
++
++    :catch_0
++    return v0
 +
 +    :cond_4
 +    :goto_0
