@@ -385,3 +385,45 @@ SET_PROP "vendor" "ro.build.version.sep" "180000"
 SET_PROP "system" "media.stagefright.thumbnail.prefer_hw_codecs" "true"
 SET_PROP "vendor" "media.stagefright.thumbnail.prefer_hw_codecs" "true"
 LOG_STEP_OUT
+LOG_STEP_IN "- Applying M51 side-mounted fingerprint and side-key swipe support"
+ADD_TO_WORK_DIR "b4qxxx" "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" 0 0 644 "u:object_r:system_file:s0"
+APPLY_PATCH "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" \
+    "$SRC_DIR/unica/patches/product_feature/fingerprint/side_fp/BiometricSetting.apk/0001-Add-FEATURE_FINGERPRINT_JDM_HAL-support.patch"
+SMALI_PATCH "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" \
+    "smali/com/samsung/android/biometrics/app/setting/DisplayStateManager.smali" "replace" \
+    "<init>(Lcom/samsung/android/biometrics/app/setting/BiometricsUIService;)V" \
+    "google_touch_side,navi=1" \
+    "google_touch_side,settings=3,navi=1"
+
+SMALI_PATCH "system" "system/framework/framework.jar" \
+    "smali_classes6/com/samsung/android/bio/fingerprint/SemFingerprintManager.smali" "replace" \
+    "getMaxTemplateNumberFromSPF()I" \
+    "google_touch_display_ultrasonic" \
+    "google_touch_side,settings=3,navi=1"
+SMALI_PATCH "system" "system/framework/framework.jar" \
+    "smali_classes6/com/samsung/android/bio/fingerprint/SemFingerprintManager.smali" "replace" \
+    "getProductFeatureValue(Landroid/content/Context;)Ljava/lang/String;" \
+    "google_touch_display_ultrasonic" \
+    "google_touch_side,settings=3,navi=1"
+SMALI_PATCH "system" "system/framework/framework.jar" \
+    "smali_classes6/com/samsung/android/bio/fingerprint/SemFingerprintManager\$Characteristics.smali" "replaceall" \
+    "google_touch_display_ultrasonic" \
+    "google_touch_side,settings=3,navi=1"
+APPLY_PATCH "system" "system/framework/framework.jar" \
+    "$SRC_DIR/unica/patches/product_feature/fingerprint/side_fp/framework.jar/0001-Add-side-fingerprint-sensor-support.patch"
+
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$SRC_DIR/unica/patches/product_feature/fingerprint/side_fp/services.jar/0001-Add-side-fingerprint-sensor-support.patch"
+EVAL "sed -i \"/implements/i .implements Lcom\\/android\\/server\\/biometrics\\/sensors\\/fingerprint\\/SemFpHalLifecycleListener;\" \"$APKTOOL_DIR/system/framework/services.jar/smali/com/android/server/biometrics/sensors/fingerprint/SemFingerprintServiceExtImpl.smali\""
+
+SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+    "smali_classes3/com/samsung/android/settings/biometrics/fingerprint/FingerprintSettingsUtils.smali" "replaceall" \
+    "google_touch_display_ultrasonic" \
+    "google_touch_side,settings=3,navi=1"
+
+SMALI_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+    "smali/com/android/systemui/LsRune.smali" "replace" \
+    "<clinit>()V" \
+    "sput-boolean v3, Lcom/android/systemui/LsRune;->SECURITY_FINGERPRINT_IN_DISPLAY:Z" \
+    "    sput-boolean v2, Lcom/android/systemui/LsRune;->SECURITY_FINGERPRINT_IN_DISPLAY:Z"
+LOG_STEP_OUT
