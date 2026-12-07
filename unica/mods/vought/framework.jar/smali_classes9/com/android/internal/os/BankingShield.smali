@@ -134,8 +134,6 @@
 
     const-string v2, "1"
 
-    invoke-static {v3, v3}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
-
     const-string v3, "persist.sys.unica.banking_shield"
 
     const-string v4, "1"
