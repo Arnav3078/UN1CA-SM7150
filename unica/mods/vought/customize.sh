@@ -117,7 +117,21 @@ if ! grep -q "vought-feature-variants" "$INIT_RC"; then
 fi
 
 # Update floating_feature.xml label in file_context-system
-sed -i "s|/system/etc/floating_feature\\\\.xml u:object_r:system_file:s0|/system/etc/floating_feature\\\\.xml u:object_r:vought_feature_xml:s0|g" "$WORK_DIR/configs/file_context-system"
+# Ensure exact permissions and SELinux contexts in configs/ (strip any prior defaults added by apply_modules.sh)
+sed -i "/vought-control64/d; /vought-services.*\.sh/d" "$EXT_FC" "$EXT_FS"
+echo "/${EXT_PREFIX}bin/vought-control64 u:object_r:vought_control_exec:s0" >> "$EXT_FC"
+echo "${EXT_PREFIX}bin/vought-control64 0 2000 755 capabilities=0x0" >> "$EXT_FS"
+for shf in "$SYS_EXT_DIR/etc/vought-services/vought-static-supervisor.sh" "$SYS_EXT_DIR/etc/vought-services/helpers"/*.sh; do
+    [ -f "$shf" ] || continue
+    REL_SH="${shf#$SYS_EXT_DIR/}"
+    REL_SH_ESC="${REL_SH//./\\.}"
+    echo "/${EXT_PREFIX}${REL_SH_ESC} u:object_r:system_file:s0" >> "$EXT_FC"
+    echo "${EXT_PREFIX}${REL_SH} 0 0 755 capabilities=0x0" >> "$EXT_FS"
+done
+
+# Update floating_feature.xml label in file_context-system to vought_feature_xml
+sed -i '/\/system\/etc\/floating_feature\\\.xml/d' "$WORK_DIR/configs/file_context-system"
+echo '/system/etc/floating_feature\.xml u:object_r:vought_feature_xml:s0' >> "$WORK_DIR/configs/file_context-system"
 
 # Patch system_ext SELinux contexts & policy
 EXT_SELINUX_DIR="$SYS_EXT_DIR/etc/selinux"
