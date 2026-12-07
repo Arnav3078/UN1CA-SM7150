@@ -1,0 +1,2 @@
+/xmlns:settings/a
+    <com.android.settingslib.widget.LayoutPreference android:layout="@layout/unica_settings_logo_layout" android:selectable="true" android:key="vought_about_banner" />

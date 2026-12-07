@@ -125,11 +125,26 @@
 
     move-result v1
 
-    if-eqz v1, :cond_3
+    if-eqz v1, :cond_2_hidden
 
     const-string v0, "advanced"
 
     const-string v1, "Advanced customizations"
+
+    goto :goto_0
+
+    :cond_2_hidden
+    const-string v1, "vought_hidden_settings"
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_3
+
+    const-string v0, "hidden"
+
+    const-string v1, "Hidden menu (Experimental)"
 
     :goto_0
     invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->getContext()Landroid/content/Context;

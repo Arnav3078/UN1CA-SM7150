@@ -117,4 +117,6 @@
     <string name="vought_island_settings_summary">Appearance, position, animations, notifications and live activities</string>
     <string name="vought_advanced_settings_title">Advanced customizations</string>
     <string name="vought_advanced_settings_summary">Bixby, Dual Messenger cloning, Galaxy AI, Multi-user, Device profile</string>
+    <string name="vought_hidden_settings_title">Hidden menu (Experimental)</string>
+    <string name="vought_hidden_settings_summary">iOS Quick Panel, iOS status icons, Live blur, Galaxy AI</string>
 </resources>
