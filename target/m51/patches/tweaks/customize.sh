@@ -412,9 +412,26 @@ SMALI_PATCH "system" "system/framework/framework.jar" \
 APPLY_PATCH "system" "system/framework/framework.jar" \
     "$SRC_DIR/unica/patches/product_feature/fingerprint/side_fp/framework.jar/0001-Add-side-fingerprint-sensor-support.patch"
 
-APPLY_PATCH "system" "system/framework/services.jar" \
-    "$SRC_DIR/unica/patches/product_feature/fingerprint/side_fp/services.jar/0001-Add-side-fingerprint-sensor-support.patch"
-EVAL "sed -i \"/implements/i .implements Lcom\\/android\\/server\\/biometrics\\/sensors\\/fingerprint\\/SemFpHalLifecycleListener;\" \"$APKTOOL_DIR/system/framework/services.jar/smali/com/android/server/biometrics/sensors/fingerprint/SemFingerprintServiceExtImpl.smali\""
+SMALI_PATCH "system" "system/framework/services.jar" \
+    "smali/com/android/server/biometrics/SemBiometricFeature.smali" "replace" \
+    "<clinit>()V" \
+    "sput-boolean v2, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_IN_DISPLAY_TYPE:Z" \
+    "    sput-boolean v3, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_IN_DISPLAY_TYPE:Z"
+SMALI_PATCH "system" "system/framework/services.jar" \
+    "smali/com/android/server/biometrics/SemBiometricFeature.smali" "replace" \
+    "<clinit>()V" \
+    "sput-boolean v2, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_ULTRASONIC:Z" \
+    "    sput-boolean v3, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_ULTRASONIC:Z"
+SMALI_PATCH "system" "system/framework/services.jar" \
+    "smali/com/android/server/biometrics/SemBiometricFeature.smali" "replace" \
+    "<clinit>()V" \
+    "sput-boolean v0, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_SIDE:Z" \
+    "    sput-boolean v2, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_SIDE:Z"
+SMALI_PATCH "system" "system/framework/services.jar" \
+    "smali_classes2/com/android/server/power/PowerManagerUtil.smali" "replace" \
+    "<clinit>()V" \
+    "sput-boolean v3, Lcom/android/server/power/PowerManagerUtil;->SECURITY_FINGERPRINT_IN_DISPLAY:Z" \
+    "    const/4 v0, 0x0\n\n    sput-boolean v0, Lcom/android/server/power/PowerManagerUtil;->SECURITY_FINGERPRINT_IN_DISPLAY:Z"
 
 SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
     "smali_classes3/com/samsung/android/settings/biometrics/fingerprint/FingerprintSettingsUtils.smali" "replaceall" \
