@@ -34,6 +34,8 @@ fi
 ADD_TO_WORK_DIR "$MODPATH" "system" "priv-app/VoughtServices/VoughtServices.apk" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "etc/default-permissions/vought-services-notifications.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "etc/permissions/privapp-permissions-vought-galaxy-ai.xml" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system" "etc/permissions/privapp-permissions-vought-services.xml" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system" "etc/sysconfig/allowed-system-preload-vought.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "etc/init/init.fonts.rc" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "etc/vought_app_profile.conf" 0 0 644 "u:object_r:system_file:s0"
 
@@ -43,6 +45,12 @@ ADD_TO_WORK_DIR "$MODPATH" "system_ext" "framework/vought-control.jar" 0 0 644 "
 ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/init/vought-control.rc" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/init/vought-multiuser.rc" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/vought-services/vought-static-supervisor.sh" 0 0 755 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/vought-services/bixby/payload.zip" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/vought-services/galaxy-ai/payload.zip" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/vought-services/helpers/vought-animation-feature.sh" 0 0 755 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/vought-services/helpers/vought-custom-glyphs.sh" 0 0 755 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/vought-services/helpers/vought-multiuser.sh" 0 0 755 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system_ext" "etc/vought-services/helpers/vought-state-snapshot.sh" 0 0 755 "u:object_r:system_file:s0"
 
 # Generate 20 floating_feature variants for Animation type, AOD transition, and Fullscreen AOD
 if $TARGET_OS_BUILD_SYSTEM_EXT_PARTITION; then
@@ -179,6 +187,8 @@ if ! grep -q "(type vought_control)" "$EXT_SELINUX_DIR/system_ext_sepolicy.cil";
 (allow vought_control vought_control_exec (file (read getattr map execute open entrypoint)))
 (allow vought_control self (process (fork)))
 
+(allow priv_app vought_control_socket (sock_file (write)))
+(allow priv_app vought_control (unix_stream_socket (connectto)))
 (allow priv_app_36 vought_control_socket (sock_file (write)))
 (allow priv_app_36 vought_control (unix_stream_socket (connectto)))
 (allow system_app vought_control_socket (sock_file (write)))

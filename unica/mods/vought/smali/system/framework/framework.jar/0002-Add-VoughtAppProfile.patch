@@ -1,0 +1,61 @@
+diff -uNr a/smali/android/app/ActivityThread.smali b/smali/android/app/ActivityThread.smali
+--- a/smali/android/app/ActivityThread.smali	2026-12-07 06:49:06.603358542 +0000
++++ b/smali/android/app/ActivityThread.smali	2026-12-07 08:02:34.094787946 +0000
+@@ -7313,6 +7313,12 @@
+ .method private greylist handleBindApplication(Landroid/app/ActivityThread$AppBindData;)V
+     .locals 21
+ 
++    move-object/from16 v0, p1
++
++    iget-object v0, v0, Landroid/app/ActivityThread$AppBindData;->appInfo:Landroid/content/pm/ApplicationInfo;
++
++    invoke-static {v0}, Lcom/android/internal/os/VoughtAppProfile;->activate(Landroid/content/pm/ApplicationInfo;)V
++
+     move-object/from16 v1, p0
+ 
+     move-object/from16 v9, p1
+diff -uNr a/smali_classes3/android/os/SystemProperties.smali b/smali_classes3/android/os/SystemProperties.smali
+--- a/smali_classes3/android/os/SystemProperties.smali	2026-12-07 06:49:08.632422707 +0000
++++ b/smali_classes3/android/os/SystemProperties.smali	2026-12-07 08:02:34.094361446 +0000
+@@ -373,10 +373,19 @@
+ .end method
+ 
+ .method public static whitelist get(Ljava/lang/String;)Ljava/lang/String;
+-    .locals 0
++    .locals 1
+     .annotation runtime Landroid/annotation/SystemApi;
+     .end annotation
+ 
++    invoke-static {p0}, Lcom/android/internal/os/VoughtAppProfile;->override(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    return-object v0
++
++    :cond_0
+     invoke-static {p0}, Landroid/os/SystemProperties;->native_get(Ljava/lang/String;)Ljava/lang/String;
+ 
+     move-result-object p0
+@@ -385,10 +394,19 @@
+ .end method
+ 
+ .method public static whitelist get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+-    .locals 0
++    .locals 1
+     .annotation runtime Landroid/annotation/SystemApi;
+     .end annotation
+ 
++    invoke-static {p0}, Lcom/android/internal/os/VoughtAppProfile;->override(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    return-object v0
++
++    :cond_0
+     invoke-static {p0, p1}, Landroid/os/SystemProperties;->native_get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+ 
+     move-result-object p0
