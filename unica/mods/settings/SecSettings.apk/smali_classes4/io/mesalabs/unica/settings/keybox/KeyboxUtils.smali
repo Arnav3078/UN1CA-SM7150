@@ -443,6 +443,15 @@
 .method private static showToast(Landroid/content/Context;I)V
     .locals 1
 
+    invoke-static {}, Landroid/os/Looper;->myLooper()Landroid/os/Looper;
+
+    move-result-object v0
+
+    if-nez v0, :cond_looper_ok
+
+    return-void
+
+    :cond_looper_ok
     if-eqz p1, :cond_4
 
     const/4 v0, 0x1
@@ -681,6 +690,8 @@
 
     move-result-object v5
 
+    if-eqz v5, :cond_1
+
     invoke-virtual {v6, v5}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
     move-result v5
@@ -736,13 +747,24 @@
 
     move-result-object v5
 
+    const-string v13, "ecdsa"
+
     invoke-virtual {v13, v5}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+
+    move-result v6
+
+    if-nez v6, :cond_ec_alg
+
+    const-string v6, "ec"
+
+    invoke-virtual {v6, v5}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
     move-result v6
 
     if-eqz v6, :cond_3
 
-    move-object v10, v5
+    :cond_ec_alg
+    move-object v10, v13
 
     move/from16 v13, v21
 
@@ -796,6 +818,8 @@
     invoke-interface {v7, v8, v5}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v5
+
+    if-eqz v5, :cond_5
 
     invoke-virtual {v6, v5}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
@@ -904,7 +928,7 @@
     move/from16 v21, v13
 
     # Require NumberOfKeyboxes >= 1 (v5 is 1)
-    if-ge v11, v5, :cond_f
+    if-lt v11, v5, :cond_f
 
     :cond_check_keys
     # Check ECDSA: has_ecdsa_cert (v20) && has_ecdsa_privkey (v21)

@@ -173,7 +173,7 @@ new file mode 100644
 index 00000000..c8b84436
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/HideAppListUtils.smali
-@@ -0,0 +1,411 @@
+@@ -0,0 +1,439 @@
 +.class public final Lio/mesalabs/unica/HideAppListUtils;
 +.super Ljava/lang/Object;
 +.source "HideAppListUtils.java"
@@ -255,6 +255,30 @@ index 00000000..c8b84436
 +
 +    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 +
++    const-string v1, "me.garfieldhan.kernelsu"
++
++    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    const-string v1, "com.kernelsu.manager"
++
++    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    const-string v1, "io.github.lsposed.manager"
++
++    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    const-string v1, "org.meowcat.edxposed.manager"
++
++    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    const-string v1, "com.fox2code.mmm"
++
++    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    const-string v1, "com.android.vending.billing.InAppBillingService.COIN"
++
++    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
 +    const-string v1, ","
 +
 +    invoke-static {v1, v0}, Ljava/lang/String;->join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;
@@ -299,7 +323,9 @@ index 00000000..c8b84436
 +    :try_start_0
 +    const-string v0, "unica_hma_list"
 +
-+    invoke-static {p0, v0}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++    const/4 v1, 0x0
++
++    invoke-static {p0, v0, v1}, Landroid/provider/Settings$Secure;->getStringForUser(Landroid/content/ContentResolver;Ljava/lang/String;I)Ljava/lang/String;
 +
 +    move-result-object p0
 +    :try_end_0
@@ -474,7 +500,9 @@ index 00000000..c8b84436
 +
 +    const/4 v2, 0x1
 +
-+    invoke-static {p0, v1, v2}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++    const/4 v0, 0x0
++
++    invoke-static {p0, v1, v2, v0}, Landroid/provider/Settings$System;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
 +
 +    move-result v1
 +

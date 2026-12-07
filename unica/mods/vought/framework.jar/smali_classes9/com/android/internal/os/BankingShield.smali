@@ -16,6 +16,14 @@
     return-void
 .end method
 
+.method public static isActive()Z
+    .locals 1
+
+    sget-boolean v0, Lcom/android/internal/os/BankingShield;->sActive:Z
+
+    return v0
+.end method
+
 .method public static activate(Landroid/content/pm/ApplicationInfo;)V
     .locals 5
 
@@ -108,6 +116,30 @@
     if-nez v2, :cond_9
 
     const-string v2, "com.termux"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_9
+
+    const-string v2, "moe.shizuku.privileged.api"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_9
+
+    const-string v2, "com.rifsxd.ksunext"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_9
+
+    const-string v2, "org.lsposed.manager"
 
     invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -305,7 +337,39 @@
 
     if-nez v0, :cond_c
 
+    const-string v0, "ro.vendor.boot.warranty_bit"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_c
+
     const-string v0, "ro.warranty_bit"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_c
+
+    const-string v0, "ro.boot.qemu"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_c
+
+    const-string v0, "ro.kernel.qemu"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_c
+
+    const-string v0, "service.adb.root"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -324,6 +388,41 @@
     goto :goto_1
 
     :cond_8
+    const-string v0, "ro.boot.veritymode"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_enf
+
+    const-string v0, "ro.boot.selinux"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_8b
+
+    :cond_enf
+    const-string p0, "enforcing"
+
+    return-object p0
+
+    :cond_8b
+    const-string v0, "ro.adb.secure"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_8c
+
+    const-string p0, "1"
+
+    return-object p0
+
+    :cond_8c
     const-string v0, "init.svc.adbd"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -346,6 +445,14 @@
     if-nez v0, :cond_b
 
     const-string v0, "sys.usb.config"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_b
+
+    const-string v0, "persist.sys.usb.config"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 

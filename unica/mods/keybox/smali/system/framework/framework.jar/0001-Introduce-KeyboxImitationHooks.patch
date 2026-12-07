@@ -767,7 +767,7 @@ new file mode 100644
 index 00000000..a705d18c
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider.smali
-@@ -0,0 +1,731 @@
+@@ -0,0 +1,742 @@
 +.class Lio/mesalabs/unica/KeyProviderManager$DefaultKeyboxProvider;
 +.super Ljava/lang/Object;
 +.source "KeyProviderManager.java"
@@ -951,7 +951,9 @@ index 00000000..a705d18c
 +
 +    const-string v1, "unica_keybox_data"
 +
-+    invoke-static {p1, v1}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++    const/4 v2, 0x0
++
++    invoke-static {p1, v1, v2}, Landroid/provider/Settings$Secure;->getStringForUser(Landroid/content/ContentResolver;Ljava/lang/String;I)Ljava/lang/String;
 +
 +    move-result-object p1
 +
@@ -1189,8 +1191,17 @@ index 00000000..a705d18c
 +
 +    move-result v5
 +
++    if-nez v5, :cond_ec_alg
++
++    const-string v5, "ec"
++
++    invoke-virtual {v5, p1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
++
++    move-result v5
++
 +    if-eqz v5, :cond_3
 +
++    :cond_ec_alg
 +    const-string p1, "EC"
 +
 +    :goto_1

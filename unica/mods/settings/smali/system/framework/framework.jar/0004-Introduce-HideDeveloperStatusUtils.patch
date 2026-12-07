@@ -200,7 +200,7 @@ new file mode 100644
 index 00000000..7126a143
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/HideDeveloperStatusUtils.smali
-@@ -0,0 +1,371 @@
+@@ -0,0 +1,384 @@
 +.class public final Lio/mesalabs/unica/HideDeveloperStatusUtils;
 +.super Ljava/lang/Object;
 +.source "HideDeveloperStatusUtils.java"
@@ -297,7 +297,9 @@ index 00000000..7126a143
 +    :cond_0
 +    const-string v0, "unica_hide_dev_list"
 +
-+    invoke-static {p0, v0}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++    const/4 v1, 0x0
++
++    invoke-static {p0, v0, v1}, Landroid/provider/Settings$Secure;->getStringForUser(Landroid/content/ContentResolver;Ljava/lang/String;I)Ljava/lang/String;
 +
 +    move-result-object p0
 +
@@ -464,7 +466,9 @@ index 00000000..7126a143
 +
 +    const/4 v2, 0x1
 +
-+    invoke-static {p0, v1, v2}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++    const/4 v0, 0x0
++
++    invoke-static {p0, v1, v2, v0}, Landroid/provider/Settings$System;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
 +
 +    move-result v1
 +
@@ -484,6 +488,15 @@ index 00000000..7126a143
 +    return v0
 +
 +    :cond_2
++    invoke-static {}, Lcom/android/internal/os/BankingShield;->isActive()Z
++
++    move-result p2
++
++    if-eqz p2, :cond_check_list
++
++    return v2
++
++    :cond_check_list
 +    invoke-static {p0}, Lio/mesalabs/unica/HideDeveloperStatusUtils;->getApps(Landroid/content/ContentResolver;)Ljava/util/Set;
 +
 +    move-result-object p0
