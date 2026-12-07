@@ -21,6 +21,30 @@ if [ ! -f "$APKTOOL_DIR/system/framework/framework.jar/smali_classes6/io/mesalab
         'shouldBlockKeyAttestation()Z' 'true'
 fi
 
+# Allow PlayIntegrityHooks, SamsungPropsHooks, and BankingShield to mutate Build fields on ART 17
+python3 - "$APKTOOL_DIR/system/framework/framework.jar/smali_classes3/android/os" << 'PYEOF'
+import os, re, sys
+
+os_dir = sys.argv[1]
+targets = {
+    "Build.smali": ["BRAND", "DEVICE", "FINGERPRINT", "ID", "MANUFACTURER", "MODEL", "PRODUCT", "TAGS", "TYPE"],
+    "Build$VERSION.smali": ["DEVICE_INITIAL_SDK_INT", "INCREMENTAL", "RELEASE", "SECURITY_PATCH"],
+}
+for fname, fields in targets.items():
+    p = os.path.join(os_dir, fname)
+    with open(p, "r", encoding="utf-8") as f:
+        text = f.read()
+    for field in fields:
+        text = re.sub(
+            rf"^(\.field public static )final (.*?\b{re.escape(field)}:)",
+            r"\1\2",
+            text,
+            flags=re.MULTILINE,
+        )
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+PYEOF
+
 # Pre-bake fresh Pixel Beta PIF & enable Banking Shield / Auto-Update by default
 SET_PROP "system" "persist.sys.unica.pif" "true"
 SET_PROP "system" "persist.sys.unica.banking_shield" "true"
