@@ -410,6 +410,8 @@
 .method public static startup(Landroid/content/Context;)V
     .locals 8
 
+    invoke-static {p0}, Lio/mesalabs/unica/settings/spoof/SpoofAutoUpdater;->startAsync(Landroid/content/Context;)V
+
     .line 44
     const-string v0, "vought_settings_phone_image_pending"
 

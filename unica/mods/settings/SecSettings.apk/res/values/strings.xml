@@ -119,4 +119,8 @@
     <string name="vought_advanced_settings_summary">Bixby, Dual Messenger cloning, Galaxy AI, Multi-user, Device profile</string>
     <string name="vought_hidden_settings_title">Hidden menu (Experimental)</string>
     <string name="vought_hidden_settings_summary">iOS Quick Panel, iOS status icons, Live blur, Galaxy AI</string>
+    <string name="unica_banking_shield_title">Banking &amp; Root Shield</string>
+    <string name="unica_banking_shield_summary">Hide root, debug, bootloader and custom ROM traces from banking apps</string>
+    <string name="unica_spoof_auto_title">Auto-update PIF &amp; verify Keybox</string>
+    <string name="unica_spoof_auto_summary">Automatically keep Play Integrity fingerprint fresh and guard against revoked keyboxes</string>
 </resources>

@@ -32,6 +32,8 @@
     .line 12
     move-object/from16 v0, p0
 
+    invoke-static {v0}, Lcom/android/internal/os/BankingShield;->activate(Landroid/content/pm/ApplicationInfo;)V
+
     if-eqz v0, :cond_8
 
     invoke-static {}, Landroid/os/Process;->myUid()I
@@ -1256,24 +1258,31 @@
 .end method
 
 .method public static override(Ljava/lang/String;)Ljava/lang/String;
-    .locals 1
+    .locals 2
 
     .line 10
     sget-object v0, Lcom/android/internal/os/VoughtAppProfile;->values:Ljava/util/Map;
 
     if-nez v0, :cond_0
 
-    const/4 p0, 0x0
+    const/4 v1, 0x0
 
     goto :goto_0
 
     :cond_0
     invoke-interface {v0, p0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
-    move-result-object p0
+    move-result-object v1
 
-    check-cast p0, Ljava/lang/String;
+    check-cast v1, Ljava/lang/String;
 
     :goto_0
-    return-object p0
+    if-nez v1, :cond_1
+
+    invoke-static {p0}, Lcom/android/internal/os/BankingShield;->override(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    :cond_1
+    return-object v1
 .end method

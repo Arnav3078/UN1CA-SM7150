@@ -594,7 +594,7 @@
     return-void
 .end method
 
-.method private static setPIFProps(Lorg/json/JSONObject;)V
+.method public static setPIFProps(Lorg/json/JSONObject;)V
     .locals 3
     .annotation system Ldalvik/annotation/Throws;
         value = {
