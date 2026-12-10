@@ -374,6 +374,26 @@ cat "$SRC_DIR/unica/mods/paradigm/system/priv-app/SamsungSmartSuggestions/Samsun
 chmod 644 "$WORK_DIR/system/system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk"
 LOG_STEP_OUT
 
+LOG_STEP_IN "- Adding Semantic search engine and models from pa2qxxx"
+for old_dir in "system/priv-app/MediaSearch" "system/priv-app/SemanticSearchCore" "system/etc/mediasearch"; do
+    if [ -d "$WORK_DIR/system/$old_dir" ]; then
+        DELETE_FROM_WORK_DIR "system" "$old_dir"
+    fi
+done
+ADD_TO_WORK_DIR "pa2qxxx" "system" "system/etc/default-permissions/default-permissions-com.samsung.mediasearch.xml" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "pa2qxxx" "system" "system/etc/mediasearch/data/dec_adaptor.tflite" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "pa2qxxx" "system" "system/etc/mediasearch/data/dec_event.tflite" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "pa2qxxx" "system" "system/etc/mediasearch/data/enc_image.tflite" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "pa2qxxx" "system" "system/etc/mediasearch/data/enc_text.tflite" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "pa2qxxx" "system" "system/etc/mediasearch/data/versioninfo.json" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "pa2qxxx" "system" "system/etc/permissions/privapp-permissions-com.samsung.mediasearch.xml" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "pa2qxxx" "system" "system/priv-app/MediaSearch/MediaSearch.apk" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "pa2qxxx" "system" "system/priv-app/SemanticSearchCore/SemanticSearchCore.apk" 0 0 644 "u:object_r:system_file:s0"
+if [ ! -f "$WORK_DIR/system/system/lib64/libtensorflowlite_gpu_delegate.so" ]; then
+    ADD_TO_WORK_DIR "pa2qxxx" "system" "system/lib64/libtensorflowlite_gpu_delegate.so" 0 0 644 "u:object_r:system_lib_file:s0"
+fi
+LOG_STEP_OUT
+
 LOG_STEP_IN "- Setting One UI 9.5 and MediaCodec compatibility properties"
 SET_PROP "system" "ro.build.version.oneui" "90000"
 SET_PROP "system" "ro.build.version.sep" "180000"

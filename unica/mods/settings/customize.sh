@@ -134,6 +134,11 @@ else
         > /dev/null
 fi
 
+LOG "- Enabling Semantic search embeddings in /system/system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk"
+EVAL "mkdir -p \"$APKTOOL_DIR/system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk/res/raw\""
+EVAL "cp -af \"$SRC_DIR/unica/mods/paradigm/semanticsearch/SecSettingsIntelligence.apk/res/raw/\"* \"$APKTOOL_DIR/system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk/res/raw/\""
+EVAL "python3 \"$MODPATH/patch_settings_intelligence.py\" \"$APKTOOL_DIR/system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk\""
+
 # Show Vulkan renderer toggle if required
 if [[ "$(GET_PROP "ro.hwui.use_vulkan")" != "true" ]]; then
     SET_PROP "system" "persist.sys.unica.vulkan" "false"
