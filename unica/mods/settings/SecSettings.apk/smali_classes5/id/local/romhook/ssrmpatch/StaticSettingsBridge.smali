@@ -84,6 +84,19 @@
 
     invoke-virtual {v1, v3}, Landroidx/preference/Preference;->setSelectable(Z)V
 
+    instance-of v4, v1, Lcom/android/settingslib/widget/LayoutPreference;
+
+    if-eqz v4, :cond_vought_banner_skip
+
+    move-object v4, v1
+
+    check-cast v4, Lcom/android/settingslib/widget/LayoutPreference;
+
+    iget-object v4, v4, Lcom/android/settingslib/widget/LayoutPreference;->mRootView:Landroid/view/View;
+
+    invoke-static {v2, v4}, Lio/mesalabs/unica/settings/banner/BannerManager;->applyBanner(Landroid/content/Context;Landroid/view/View;)V
+
+    :cond_vought_banner_skip
     .line 20
     const-string v4, ""
 
