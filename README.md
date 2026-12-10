@@ -101,7 +101,7 @@ A special thanks goes to the following for their invaluable contributions in no 
 - **[ShaDisNX255](https://github.com/ShaDisNX255)** for his help, time and for his [NcX ROM](https://github.com/ShaDisNX255/NcX_Stock) which inspired this project
 - **[mehedihjoy0](https://github.com/mehedihjoy0)** for Galaxy M51 device bringup, audio, RIL, display, DFE, and VINTF patches
 - **[pascua28](https://github.com/pascua28)** for SM7150/M51 vibrator, SELinux, display, codecs, and watermark patches
-- **IceOPerry** for his help, support, and contributions to the Galaxy M51 port
+- **IceOPerry** for the additional customisation
 - **[AxionOS](https://github.com/AxionAOSP)** for their Flash Station Canary Play Integrity Fix and keybox spoofing implementation
 - **Vought Project** for Advanced Customisations (Quick Settings, Lock Screen, Pixel Icons, and Hidden Experimental Menu)
 - **[kurtnettle](https://github.com/kurtnettle)** for the LostPrime KSU-Next kernel for Galaxy M51
