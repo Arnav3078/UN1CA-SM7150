@@ -38,7 +38,7 @@
 
     move-result-object p1
 
-    const p2, 0x3f770a3d    # 0.965f
+    const p2, 0x3f70a3d7    # 0.94f
 
     invoke-virtual {p1, p2}, Landroid/view/ViewPropertyAnimator;->scaleX(F)Landroid/view/ViewPropertyAnimator;
 
@@ -48,9 +48,19 @@
 
     move-result-object p1
 
-    const-wide/16 v0, 0x78
+    const-wide/16 v0, 0xdc
 
     invoke-virtual {p1, v0, v1}, Landroid/view/ViewPropertyAnimator;->setDuration(J)Landroid/view/ViewPropertyAnimator;
+
+    move-result-object p1
+
+    new-instance p2, Landroid/view/animation/DecelerateInterpolator;
+
+    const/high16 v0, 0x3fc00000    # 1.5f
+
+    invoke-direct {p2, v0}, Landroid/view/animation/DecelerateInterpolator;-><init>(F)V
+
+    invoke-virtual {p1, p2}, Landroid/view/ViewPropertyAnimator;->setInterpolator(Landroid/animation/TimeInterpolator;)Landroid/view/ViewPropertyAnimator;
 
     move-result-object p1
 
@@ -84,9 +94,19 @@
 
     move-result-object p1
 
-    const-wide/16 v0, 0x96
+    const-wide/16 v0, 0xc8
 
     invoke-virtual {p1, v0, v1}, Landroid/view/ViewPropertyAnimator;->setDuration(J)Landroid/view/ViewPropertyAnimator;
+
+    move-result-object p1
+
+    new-instance p2, Landroid/view/animation/DecelerateInterpolator;
+
+    const/high16 v0, 0x40000000    # 2.0f
+
+    invoke-direct {p2, v0}, Landroid/view/animation/DecelerateInterpolator;-><init>(F)V
+
+    invoke-virtual {p1, p2}, Landroid/view/ViewPropertyAnimator;->setInterpolator(Landroid/animation/TimeInterpolator;)Landroid/view/ViewPropertyAnimator;
 
     move-result-object p1
 

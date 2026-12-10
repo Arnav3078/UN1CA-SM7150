@@ -8,6 +8,12 @@
 
 
 # instance fields
+.field private mActiveAnim:Landroid/animation/ValueAnimator;
+
+.field private mAnchorIndex:I
+
+.field private mAnimating:Z
+
 .field private mBorders:[Landroid/graphics/drawable/GradientDrawable;
 
 .field private mCards:[Landroid/view/View;
@@ -24,13 +30,29 @@
 
 .field mFocusedIndex:I
 
+.field private mFooterContainer:Landroid/view/View;
+
+.field private mFooterSlidePx:F
+
+.field private mHeaderContainer:Landroid/view/View;
+
+.field private mHeaderSlidePx:F
+
+.field private mHeroScale:F
+
+.field private mHeroTransY:F
+
 .field mInitialIndex:I
 
 .field mIsTouching:Z
 
+.field private mLastBlur:I
+
 .field private mRootContainer:Landroid/view/View;
 
 .field mScrollView:Landroid/widget/HorizontalScrollView;
+
+.field private mSideSlidePx:F
 
 .field private mSnapRunnable:Ljava/lang/Runnable;
 
@@ -53,6 +75,14 @@
 
     invoke-direct {p0, p1, v0}, Landroid/app/Dialog;-><init>(Landroid/content/Context;I)V
 
+    const/4 v0, -0x1
+
+    iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mLastBlur:I
+
+    const/high16 v0, 0x3fa00000    # 1.25f
+
+    iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mHeroScale:F
+
     iput-object p1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
 
     iput-object p2, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mTargetRoot:Landroid/view/View;
@@ -69,6 +99,24 @@
 
     iput p2, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDensity:F
 
+    const/high16 v0, 0x41e00000    # 28.0f
+
+    mul-float/2addr v0, p2
+
+    iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mSideSlidePx:F
+
+    const/high16 v0, 0x41900000    # 18.0f
+
+    mul-float/2addr v0, p2
+
+    iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mHeaderSlidePx:F
+
+    const/high16 v0, 0x41b00000    # 22.0f
+
+    mul-float/2addr v0, p2
+
+    iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mFooterSlidePx:F
+
     invoke-static {p1}, Lio/mesalabs/unica/settings/banner/BannerManager;->getSelectedIndex(Landroid/content/Context;)I
 
     move-result p1
@@ -76,6 +124,8 @@
     iput p1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mInitialIndex:I
 
     iput p1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mFocusedIndex:I
+
+    iput p1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnchorIndex:I
 
     new-instance p1, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$SnapRunnable;
 
@@ -162,6 +212,10 @@
     invoke-virtual {v7, v6}, Landroid/view/ViewGroup;->setClipChildren(Z)V
 
     invoke-virtual {v7, v6}, Landroid/view/ViewGroup;->setClipToPadding(Z)V
+
+    const/4 v9, 0x0
+
+    invoke-virtual {v7, v9}, Landroid/view/View;->setAlpha(F)V
 
     new-instance v9, Landroid/widget/FrameLayout$LayoutParams;
 
@@ -469,131 +523,159 @@
 
     invoke-direct {v0, v1}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    const/4 v1, 0x0
+    iput-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mFooterContainer:Landroid/view/View;
+
+    const/4 v1, 0x1
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    const/16 v2, 0x11
+    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
+    const/4 v2, 0x0
 
-    new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
+    invoke-virtual {v0, v2}, Landroid/view/View;->setAlpha(F)V
 
-    const/4 v4, -0x2
+    new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {v3, v4, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    const/4 v3, -0x2
 
-    const/16 v5, 0x16
+    invoke-direct {v2, v3, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    invoke-direct {p0, v5}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
+    invoke-virtual {p1, v0, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    move-result v5
+    move-object p1, v0
 
-    invoke-virtual {v3, v1, v1, v1, v5}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
+    new-instance v0, Landroid/widget/LinearLayout;
 
-    invoke-virtual {p1, v0, v3}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    iget-object v2, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
 
-    const/4 v3, 0x6
+    invoke-direct {v0, v2}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    new-array v5, v3, [Landroid/view/View;
+    const/4 v2, 0x0
 
-    iput-object v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDots:[Landroid/view/View;
+    invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    new-array v5, v3, [Landroid/graphics/drawable/GradientDrawable;
+    const/16 v4, 0x11
 
-    iput-object v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDotDrawables:[Landroid/graphics/drawable/GradientDrawable;
+    invoke-virtual {v0, v4}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    invoke-direct {p0, v3}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
+    new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
 
-    move-result v5
+    invoke-direct {v5, v3, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    const/4 v6, 0x4
+    const/16 v6, 0x16
 
     invoke-direct {p0, v6}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
 
     move-result v6
 
-    const/16 v7, 0x63
+    invoke-virtual {v5, v2, v2, v2, v6}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
+
+    invoke-virtual {p1, v0, v5}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    const/4 v5, 0x6
+
+    new-array v6, v5, [Landroid/view/View;
+
+    iput-object v6, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDots:[Landroid/view/View;
+
+    new-array v6, v5, [Landroid/graphics/drawable/GradientDrawable;
+
+    iput-object v6, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDotDrawables:[Landroid/graphics/drawable/GradientDrawable;
+
+    invoke-direct {p0, v5}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
+
+    move-result v6
+
+    const/4 v7, 0x4
 
     invoke-direct {p0, v7}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
 
     move-result v7
 
-    int-to-float v7, v7
+    const/16 v8, 0x63
 
-    const/4 v8, 0x0
+    invoke-direct {p0, v8}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
+
+    move-result v8
+
+    int-to-float v8, v8
+
+    const/4 v9, 0x0
 
     :goto_0
-    if-ge v8, v3, :cond_0
+    if-ge v9, v5, :cond_0
 
-    new-instance v9, Landroid/view/View;
+    new-instance v10, Landroid/view/View;
 
-    iget-object v10, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
+    iget-object v11, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
 
-    invoke-direct {v9, v10}, Landroid/view/View;-><init>(Landroid/content/Context;)V
+    invoke-direct {v10, v11}, Landroid/view/View;-><init>(Landroid/content/Context;)V
 
-    new-instance v10, Landroid/graphics/drawable/GradientDrawable;
+    new-instance v11, Landroid/graphics/drawable/GradientDrawable;
 
-    invoke-direct {v10}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
+    invoke-direct {v11}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    const v11, 0x4dffffff    # 5.3687088E8f
+    const v5, 0x4dffffff    # 5.3687088E8f
 
-    invoke-virtual {v10, v11}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
+    invoke-virtual {v11, v5}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
-    invoke-virtual {v10, v7}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
+    invoke-virtual {v11, v8}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
 
-    invoke-virtual {v9, v10}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
+    invoke-virtual {v10, v11}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
-    new-instance v11, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$DotClickListener;
+    new-instance v5, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$DotClickListener;
 
-    invoke-direct {v11, p0, v8}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$DotClickListener;-><init>(Lio/mesalabs/unica/settings/banner/BannerPickerDialog;I)V
+    invoke-direct {v5, p0, v9}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$DotClickListener;-><init>(Lio/mesalabs/unica/settings/banner/BannerPickerDialog;I)V
 
-    invoke-virtual {v9, v11}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    invoke-virtual {v10, v5}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
-    new-instance v11, Landroid/widget/LinearLayout$LayoutParams;
+    new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {v11, v5, v5}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    invoke-direct {v5, v6, v6}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    invoke-virtual {v11, v6, v1, v6, v1}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
+    invoke-virtual {v5, v7, v2, v7, v2}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
 
-    invoke-virtual {v0, v9, v11}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {v0, v10, v5}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    iget-object v11, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDots:[Landroid/view/View;
+    iget-object v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDots:[Landroid/view/View;
 
-    aput-object v9, v11, v8
+    aput-object v10, v5, v9
 
-    iget-object v9, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDotDrawables:[Landroid/graphics/drawable/GradientDrawable;
+    iget-object v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDotDrawables:[Landroid/graphics/drawable/GradientDrawable;
 
-    aput-object v10, v9, v8
+    aput-object v11, v5, v9
 
-    add-int/lit8 v8, v8, 0x1
+    add-int/lit8 v9, v9, 0x1
+
+    const/4 v5, 0x6
 
     goto :goto_0
 
     :cond_0
     new-instance v0, Landroid/widget/LinearLayout;
 
-    iget-object v3, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
+    iget-object v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
 
-    invoke-direct {v0, v3}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+    invoke-direct {v0, v5}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
 
-    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
+    invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
 
-    invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
+    invoke-virtual {v0, v4}, Landroid/widget/LinearLayout;->setGravity(I)V
 
-    new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
+    new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {v3, v4, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    invoke-direct {v5, v3, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    const/16 v5, 0x2a
+    const/16 v6, 0x2a
 
-    invoke-direct {p0, v5}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
+    invoke-direct {p0, v6}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
 
-    move-result v5
+    move-result v6
 
-    invoke-virtual {v3, v1, v1, v1, v5}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
+    invoke-virtual {v5, v2, v2, v2, v6}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
 
-    invoke-virtual {p1, v0, v3}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {p1, v0, v5}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     const/16 p1, 0x18
 
@@ -603,79 +685,77 @@
 
     int-to-float p1, p1
 
-    const/16 v3, 0xc
+    const/16 v5, 0xc
 
-    invoke-direct {p0, v3}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
+    invoke-direct {p0, v5}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
 
-    move-result v3
+    move-result v6
 
-    const/16 v5, 0x16
+    const/16 v7, 0x16
+
+    invoke-direct {p0, v7}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
+
+    move-result v7
+
+    new-instance v8, Landroid/widget/TextView;
+
+    iget-object v9, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
+
+    invoke-direct {v8, v9}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
+    const-string v9, "Cancel"
+
+    invoke-virtual {v8, v9}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    const/high16 v9, 0x41700000    # 15.0f
+
+    invoke-virtual {v8, v9}, Landroid/widget/TextView;->setTextSize(F)V
+
+    const/4 v10, -0x1
+
+    invoke-virtual {v8, v10}, Landroid/widget/TextView;->setTextColor(I)V
+
+    const-string v11, "sans-serif-medium"
+
+    invoke-static {v11, v2}, Landroid/graphics/Typeface;->create(Ljava/lang/String;I)Landroid/graphics/Typeface;
+
+    move-result-object v1
+
+    invoke-virtual {v8, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+
+    invoke-virtual {v8, v4}, Landroid/widget/TextView;->setGravity(I)V
+
+    invoke-virtual {v8, v7, v6, v7, v6}, Landroid/widget/TextView;->setPadding(IIII)V
+
+    new-instance v1, Landroid/graphics/drawable/GradientDrawable;
+
+    invoke-direct {v1}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
+
+    const v7, 0x26ffffff
+
+    invoke-virtual {v1, v7}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
+
+    invoke-virtual {v1, p1}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
+
+    invoke-virtual {v8, v1}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
+
+    new-instance v1, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$ActionClickListener;
+
+    invoke-direct {v1, p0, v2}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$ActionClickListener;-><init>(Lio/mesalabs/unica/settings/banner/BannerPickerDialog;Z)V
+
+    invoke-virtual {v8, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    new-instance v1, Landroid/widget/LinearLayout$LayoutParams;
+
+    invoke-direct {v1, v3, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
     invoke-direct {p0, v5}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
 
     move-result v5
 
-    new-instance v6, Landroid/widget/TextView;
+    invoke-virtual {v1, v2, v2, v5, v2}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
 
-    iget-object v7, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
-
-    invoke-direct {v6, v7}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
-
-    const-string v7, "Cancel"
-
-    invoke-virtual {v6, v7}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
-
-    const/high16 v7, 0x41700000    # 15.0f
-
-    invoke-virtual {v6, v7}, Landroid/widget/TextView;->setTextSize(F)V
-
-    const/4 v8, -0x1
-
-    invoke-virtual {v6, v8}, Landroid/widget/TextView;->setTextColor(I)V
-
-    const-string v9, "sans-serif-medium"
-
-    invoke-static {v9, v1}, Landroid/graphics/Typeface;->create(Ljava/lang/String;I)Landroid/graphics/Typeface;
-
-    move-result-object v10
-
-    invoke-virtual {v6, v10}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
-
-    invoke-virtual {v6, v2}, Landroid/widget/TextView;->setGravity(I)V
-
-    invoke-virtual {v6, v5, v3, v5, v3}, Landroid/widget/TextView;->setPadding(IIII)V
-
-    new-instance v5, Landroid/graphics/drawable/GradientDrawable;
-
-    invoke-direct {v5}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
-
-    const v10, 0x26ffffff
-
-    invoke-virtual {v5, v10}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
-
-    invoke-virtual {v5, p1}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
-
-    invoke-virtual {v6, v5}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
-
-    new-instance v5, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$ActionClickListener;
-
-    invoke-direct {v5, p0, v1}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$ActionClickListener;-><init>(Lio/mesalabs/unica/settings/banner/BannerPickerDialog;Z)V
-
-    invoke-virtual {v6, v5}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
-
-    new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
-
-    invoke-direct {v5, v4, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    const/16 v10, 0xc
-
-    invoke-direct {p0, v10}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
-
-    move-result v10
-
-    invoke-virtual {v5, v1, v1, v10, v1}, Landroid/view/ViewGroup$MarginLayoutParams;->setMargins(IIII)V
-
-    invoke-virtual {v0, v6, v5}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {v0, v8, v1}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     const/16 v1, 0x1c
 
@@ -683,55 +763,55 @@
 
     move-result v1
 
-    new-instance v5, Landroid/widget/TextView;
+    new-instance v2, Landroid/widget/TextView;
 
-    iget-object v6, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
+    iget-object v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
 
-    invoke-direct {v5, v6}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+    invoke-direct {v2, v5}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
-    const-string v6, "Apply Style"
+    const-string v5, "Apply Style"
 
-    invoke-virtual {v5, v6}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    invoke-virtual {v2, v5}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
-    invoke-virtual {v5, v7}, Landroid/widget/TextView;->setTextSize(F)V
+    invoke-virtual {v2, v9}, Landroid/widget/TextView;->setTextSize(F)V
 
-    const/high16 v6, -0x1000000
+    const/high16 v5, -0x1000000
 
-    invoke-virtual {v5, v6}, Landroid/widget/TextView;->setTextColor(I)V
+    invoke-virtual {v2, v5}, Landroid/widget/TextView;->setTextColor(I)V
 
-    const/4 v6, 0x1
+    const/4 v5, 0x1
 
-    invoke-static {v9, v6}, Landroid/graphics/Typeface;->create(Ljava/lang/String;I)Landroid/graphics/Typeface;
+    invoke-static {v11, v5}, Landroid/graphics/Typeface;->create(Ljava/lang/String;I)Landroid/graphics/Typeface;
 
     move-result-object v7
 
-    invoke-virtual {v5, v7}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+    invoke-virtual {v2, v7}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
-    invoke-virtual {v5, v2}, Landroid/widget/TextView;->setGravity(I)V
+    invoke-virtual {v2, v4}, Landroid/widget/TextView;->setGravity(I)V
 
-    invoke-virtual {v5, v1, v3, v1, v3}, Landroid/widget/TextView;->setPadding(IIII)V
+    invoke-virtual {v2, v1, v6, v1, v6}, Landroid/widget/TextView;->setPadding(IIII)V
 
     new-instance v1, Landroid/graphics/drawable/GradientDrawable;
 
     invoke-direct {v1}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
 
-    invoke-virtual {v1, v8}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
+    invoke-virtual {v1, v10}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
 
     invoke-virtual {v1, p1}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
 
-    invoke-virtual {v5, v1}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
+    invoke-virtual {v2, v1}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
 
     new-instance p1, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$ActionClickListener;
 
-    invoke-direct {p1, p0, v6}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$ActionClickListener;-><init>(Lio/mesalabs/unica/settings/banner/BannerPickerDialog;Z)V
+    invoke-direct {p1, p0, v5}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$ActionClickListener;-><init>(Lio/mesalabs/unica/settings/banner/BannerPickerDialog;Z)V
 
-    invoke-virtual {v5, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    invoke-virtual {v2, p1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     new-instance p1, Landroid/widget/LinearLayout$LayoutParams;
 
-    invoke-direct {p1, v4, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    invoke-direct {p1, v3, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    invoke-virtual {v0, v5, p1}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {v0, v2, p1}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     return-void
 .end method
@@ -744,6 +824,12 @@
     iget-object v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
 
     invoke-direct {v0, v1}, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
+
+    iput-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mHeaderContainer:Landroid/view/View;
+
+    const/4 v1, 0x0
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->setAlpha(F)V
 
     const/16 v1, 0x14
 
@@ -1000,6 +1086,67 @@
     return p1
 .end method
 
+.method private runTransitionAnimator(ZJZ)V
+    .locals 2
+
+    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mActiveAnim:Landroid/animation/ValueAnimator;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0}, Landroid/animation/ValueAnimator;->cancel()V
+
+    :cond_0
+    const/4 v0, 0x2
+
+    new-array v0, v0, [F
+
+    fill-array-data v0, :array_0
+
+    invoke-static {v0}, Landroid/animation/ValueAnimator;->ofFloat([F)Landroid/animation/ValueAnimator;
+
+    move-result-object v0
+
+    iput-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mActiveAnim:Landroid/animation/ValueAnimator;
+
+    invoke-virtual {v0, p2, p3}, Landroid/animation/ValueAnimator;->setDuration(J)Landroid/animation/ValueAnimator;
+
+    new-instance p2, Landroid/view/animation/PathInterpolator;
+
+    const p3, 0x3e6147ae    # 0.22f
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    const v0, 0x3eb851ec    # 0.36f
+
+    invoke-direct {p2, p3, v1, v0, v1}, Landroid/view/animation/PathInterpolator;-><init>(FFFF)V
+
+    iget-object p3, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mActiveAnim:Landroid/animation/ValueAnimator;
+
+    invoke-virtual {p3, p2}, Landroid/animation/ValueAnimator;->setInterpolator(Landroid/animation/TimeInterpolator;)V
+
+    new-instance p2, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$AnimUpdateListener;
+
+    invoke-direct {p2, p0, p1, p4}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$AnimUpdateListener;-><init>(Lio/mesalabs/unica/settings/banner/BannerPickerDialog;ZZ)V
+
+    invoke-virtual {p3, p2}, Landroid/animation/ValueAnimator;->addUpdateListener(Landroid/animation/ValueAnimator$AnimatorUpdateListener;)V
+
+    new-instance p2, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$AnimEndListener;
+
+    invoke-direct {p2, p0, p1}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$AnimEndListener;-><init>(Lio/mesalabs/unica/settings/banner/BannerPickerDialog;Z)V
+
+    invoke-virtual {p3, p2}, Landroid/animation/ValueAnimator;->addListener(Landroid/animation/Animator$AnimatorListener;)V
+
+    invoke-virtual {p3}, Landroid/animation/ValueAnimator;->start()V
+
+    return-void
+
+    :array_0
+    .array-data 4
+        0x0
+        0x3f800000    # 1.0f
+    .end array-data
+.end method
+
 .method public static showPicker(Landroid/content/Context;Landroid/view/View;)V
     .locals 1
 
@@ -1029,6 +1176,74 @@
     invoke-static {p1, v0, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
     :goto_0
+    return-void
+.end method
+
+.method private updateBlurAndDim(F)V
+    .locals 4
+
+    const/high16 v0, 0x42900000    # 72.0f
+
+    mul-float/2addr v0, p1
+
+    invoke-static {v0}, Ljava/lang/Math;->round(F)I
+
+    move-result v0
+
+    iget v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mLastBlur:I
+
+    sub-int v1, v0, v1
+
+    invoke-static {v1}, Ljava/lang/Math;->abs(I)I
+
+    move-result v1
+
+    const/4 v2, 0x6
+
+    if-ge v1, v2, :cond_0
+
+    const/4 v1, 0x0
+
+    cmpl-float v1, p1, v1
+
+    if-eqz v1, :cond_0
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    cmpg-float v1, p1, v1
+
+    if-gez v1, :cond_0
+
+    return-void
+
+    :cond_0
+    iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mLastBlur:I
+
+    invoke-virtual {p0}, Landroid/app/Dialog;->getWindow()Landroid/view/Window;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_1
+
+    const/high16 v2, 0x3f400000    # 0.75f
+
+    mul-float/2addr v2, p1
+
+    :try_start_0
+    invoke-virtual {v1, v2}, Landroid/view/Window;->setDimAmount(F)V
+
+    invoke-virtual {v1}, Landroid/view/Window;->getAttributes()Landroid/view/WindowManager$LayoutParams;
+
+    move-result-object p1
+
+    invoke-virtual {p1, v0}, Landroid/view/WindowManager$LayoutParams;->setBlurBehindRadius(I)V
+
+    invoke-virtual {v1, p1}, Landroid/view/Window;->setAttributes(Landroid/view/WindowManager$LayoutParams;)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    :cond_1
     return-void
 .end method
 
@@ -1068,7 +1283,7 @@
     :cond_0
     iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mStatusPill:Landroid/widget/TextView;
 
-    const-string v1, "Tap banner to select"
+    const-string v1, "Tap banner to apply"
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
@@ -1187,28 +1402,53 @@
 
 # virtual methods
 .method applyAndDismiss(I)V
-    .locals 2
+    .locals 3
 
-    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
+    iget-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDismissing:Z
 
-    invoke-static {v0, p1}, Lio/mesalabs/unica/settings/banner/BannerManager;->setSelectedIndex(Landroid/content/Context;I)V
+    if-eqz v0, :cond_0
 
-    iget-object p1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
-
-    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mTargetRoot:Landroid/view/View;
-
-    invoke-static {p1, v0}, Lio/mesalabs/unica/settings/banner/BannerManager;->applyBanner(Landroid/content/Context;Landroid/view/View;)V
-
-    iget-object p1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mScrollView:Landroid/widget/HorizontalScrollView;
-
-    if-eqz p1, :cond_0
-
-    const/4 v0, 0x6
-
-    invoke-virtual {p1, v0}, Landroid/view/View;->performHapticFeedback(I)Z
+    return-void
 
     :cond_0
-    invoke-virtual {p0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dismissAnimated()V
+    const/4 v0, 0x1
+
+    iput-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDismissing:Z
+
+    iput-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnimating:Z
+
+    invoke-virtual {p0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->cancelSnap()V
+
+    iget-object v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
+
+    invoke-static {v1, p1}, Lio/mesalabs/unica/settings/banner/BannerManager;->setSelectedIndex(Landroid/content/Context;I)V
+
+    iget-object v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
+
+    iget-object v2, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mTargetRoot:Landroid/view/View;
+
+    invoke-static {v1, v2}, Lio/mesalabs/unica/settings/banner/BannerManager;->applyBanner(Landroid/content/Context;Landroid/view/View;)V
+
+    iget-object v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mScrollView:Landroid/widget/HorizontalScrollView;
+
+    if-eqz v1, :cond_1
+
+    const/4 v2, 0x6
+
+    invoke-virtual {v1, v2}, Landroid/view/View;->performHapticFeedback(I)Z
+
+    :cond_1
+    invoke-virtual {p0, p1}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->computeHeroMetrics(I)V
+
+    const/4 p1, -0x1
+
+    iput p1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mLastBlur:I
+
+    const/4 p1, 0x0
+
+    const-wide/16 v1, 0x19a
+
+    invoke-direct {p0, p1, v1, v2, v0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->runTransitionAnimator(ZJZ)V
 
     return-void
 .end method
@@ -1228,8 +1468,184 @@
     return-void
 .end method
 
+.method computeHeroMetrics(I)V
+    .locals 8
+
+    iput p1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnchorIndex:I
+
+    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
+
+    invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object v0
+
+    iget v0, v0, Landroid/util/DisplayMetrics;->widthPixels:I
+
+    int-to-float v1, v0
+
+    const v2, 0x3f428f5c    # 0.76f
+
+    mul-float/2addr v1, v2
+
+    float-to-int v1, v1
+
+    int-to-float v2, v1
+
+    const v3, 0x3f147ae1    # 0.58f
+
+    mul-float/2addr v2, v3
+
+    float-to-int v2, v2
+
+    const/4 v3, 0x2
+
+    new-array v4, v3, [I
+
+    iget-object v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mTargetRoot:Landroid/view/View;
+
+    const/4 v6, 0x1
+
+    const/4 v7, 0x0
+
+    if-eqz v5, :cond_0
+
+    invoke-virtual {v5}, Landroid/view/View;->getWidth()I
+
+    move-result v5
+
+    if-lez v5, :cond_0
+
+    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mTargetRoot:Landroid/view/View;
+
+    invoke-virtual {v0}, Landroid/view/View;->getWidth()I
+
+    move-result v0
+
+    iget-object v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mTargetRoot:Landroid/view/View;
+
+    invoke-virtual {v5}, Landroid/view/View;->getHeight()I
+
+    move-result v5
+
+    iget-object v6, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mTargetRoot:Landroid/view/View;
+
+    invoke-virtual {v6, v4}, Landroid/view/View;->getLocationOnScreen([I)V
+
+    goto :goto_0
+
+    :cond_0
+    aput v7, v4, v7
+
+    const/16 v5, 0x5a
+
+    invoke-direct {p0, v5}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
+
+    move-result v5
+
+    aput v5, v4, v6
+
+    const/16 v5, 0xa0
+
+    invoke-direct {p0, v5}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
+
+    move-result v5
+
+    :goto_0
+    const/4 v6, 0x1
+
+    aget v4, v4, v6
+
+    new-array v3, v3, [I
+
+    iget-object v6, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mCards:[Landroid/view/View;
+
+    if-eqz v6, :cond_1
+
+    aget-object p1, v6, p1
+
+    goto :goto_1
+
+    :cond_1
+    const/4 p1, 0x0
+
+    :goto_1
+    if-eqz p1, :cond_2
+
+    invoke-virtual {p1}, Landroid/view/View;->getWidth()I
+
+    move-result v6
+
+    if-lez v6, :cond_2
+
+    invoke-virtual {p1}, Landroid/view/View;->getWidth()I
+
+    move-result v1
+
+    invoke-virtual {p1}, Landroid/view/View;->getHeight()I
+
+    move-result v2
+
+    invoke-virtual {p1, v3}, Landroid/view/View;->getLocationOnScreen([I)V
+
+    goto :goto_2
+
+    :cond_2
+    aput v7, v3, v7
+
+    const/16 p1, 0x12c
+
+    invoke-direct {p0, p1}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->dp(I)I
+
+    move-result p1
+
+    const/4 v6, 0x1
+
+    aput p1, v3, v6
+
+    :goto_2
+    const/4 p1, 0x1
+
+    aget p1, v3, p1
+
+    int-to-float v0, v0
+
+    int-to-float v1, v1
+
+    div-float/2addr v0, v1
+
+    iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mHeroScale:F
+
+    int-to-float v0, v4
+
+    int-to-float v1, v5
+
+    const/high16 v3, 0x3f000000    # 0.5f
+
+    mul-float/2addr v1, v3
+
+    add-float/2addr v0, v1
+
+    int-to-float p1, p1
+
+    int-to-float v1, v2
+
+    mul-float/2addr v1, v3
+
+    add-float/2addr p1, v1
+
+    sub-float/2addr v0, p1
+
+    iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mHeroTransY:F
+
+    return-void
+.end method
+
 .method dismissAnimated()V
-    .locals 3
+    .locals 5
 
     iget-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDismissing:Z
 
@@ -1242,52 +1658,34 @@
 
     iput-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDismissing:Z
 
+    iput-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnimating:Z
+
     invoke-virtual {p0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->cancelSnap()V
 
-    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mRootContainer:Landroid/view/View;
+    const/4 v1, -0x1
 
-    if-nez v0, :cond_1
+    iput v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mLastBlur:I
 
-    invoke-virtual {p0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->superDismiss()V
+    iget v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mFocusedIndex:I
+
+    iget v2, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mInitialIndex:I
+
+    const/4 v3, 0x0
+
+    if-ne v1, v2, :cond_1
+
+    invoke-virtual {p0, v1}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->computeHeroMetrics(I)V
+
+    const-wide/16 v1, 0x168
+
+    invoke-direct {p0, v3, v1, v2, v0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->runTransitionAnimator(ZJZ)V
 
     return-void
 
     :cond_1
-    invoke-virtual {v0}, Landroid/view/View;->animate()Landroid/view/ViewPropertyAnimator;
+    const-wide/16 v1, 0x118
 
-    move-result-object v0
-
-    const/4 v1, 0x0
-
-    invoke-virtual {v0, v1}, Landroid/view/ViewPropertyAnimator;->alpha(F)Landroid/view/ViewPropertyAnimator;
-
-    move-result-object v0
-
-    const v1, 0x3f733333    # 0.95f
-
-    invoke-virtual {v0, v1}, Landroid/view/ViewPropertyAnimator;->scaleX(F)Landroid/view/ViewPropertyAnimator;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v1}, Landroid/view/ViewPropertyAnimator;->scaleY(F)Landroid/view/ViewPropertyAnimator;
-
-    move-result-object v0
-
-    const-wide/16 v1, 0xaa
-
-    invoke-virtual {v0, v1, v2}, Landroid/view/ViewPropertyAnimator;->setDuration(J)Landroid/view/ViewPropertyAnimator;
-
-    move-result-object v0
-
-    new-instance v1, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$DismissEndRunnable;
-
-    invoke-direct {v1, p0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$DismissEndRunnable;-><init>(Lio/mesalabs/unica/settings/banner/BannerPickerDialog;)V
-
-    invoke-virtual {v0, v1}, Landroid/view/ViewPropertyAnimator;->withEndAction(Ljava/lang/Runnable;)Landroid/view/ViewPropertyAnimator;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Landroid/view/ViewPropertyAnimator;->start()V
+    invoke-direct {p0, v3, v1, v2, v3}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->runTransitionAnimator(ZJZ)V
 
     return-void
 .end method
@@ -1303,15 +1701,22 @@
 .method onCardTapped(I)V
     .locals 1
 
+    iget-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnimating:Z
+
+    if-eqz v0, :cond_0
+
+    return-void
+
+    :cond_0
     iget v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mFocusedIndex:I
 
-    if-ne p1, v0, :cond_0
+    if-ne p1, v0, :cond_1
 
     invoke-virtual {p0, p1}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->applyAndDismiss(I)V
 
     return-void
 
-    :cond_0
+    :cond_1
     invoke-virtual {p0, p1}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->scrollToIndex(I)V
 
     return-void
@@ -1352,7 +1757,7 @@
 
     invoke-virtual {v0, v2}, Landroid/view/Window;->addFlags(I)V
 
-    const v2, 0x3f400000    # 0.75f
+    const/4 v2, 0x0
 
     invoke-virtual {v0, v2}, Landroid/view/Window;->setDimAmount(F)V
 
@@ -1365,9 +1770,7 @@
 
     move-result-object v2
 
-    const/16 v3, 0x40
-
-    invoke-virtual {v2, v3}, Landroid/view/WindowManager$LayoutParams;->setBlurBehindRadius(I)V
+    invoke-virtual {v2, v1}, Landroid/view/WindowManager$LayoutParams;->setBlurBehindRadius(I)V
 
     invoke-virtual {v0, v2}, Landroid/view/Window;->setAttributes(Landroid/view/WindowManager$LayoutParams;)V
     :try_end_0
@@ -1381,9 +1784,7 @@
 
     invoke-direct {v0, v2}, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
 
-    const v2, -0x59f7f5f1
-
-    invoke-virtual {v0, v2}, Landroid/view/View;->setBackgroundColor(I)V
+    invoke-virtual {v0, v1}, Landroid/view/View;->setBackgroundColor(I)V
 
     new-instance v2, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$ActionClickListener;
 
@@ -1437,61 +1838,275 @@
 
     invoke-virtual {p0, v0}, Landroid/app/Dialog;->setContentView(Landroid/view/View;)V
 
-    const/4 p1, 0x0
+    return-void
+.end method
 
-    invoke-virtual {v0, p1}, Landroid/view/View;->setAlpha(F)V
+.method onOpenAnimFinished()V
+    .locals 3
 
-    const p1, 0x3f8a3d71    # 1.08f
+    const/4 v0, 0x0
 
-    invoke-virtual {v0, p1}, Landroid/view/View;->setScaleX(F)V
+    iput-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnimating:Z
 
-    invoke-virtual {v0, p1}, Landroid/view/View;->setScaleY(F)V
+    const/4 v1, 0x0
 
-    invoke-virtual {v0}, Landroid/view/View;->animate()Landroid/view/ViewPropertyAnimator;
+    :goto_0
+    const/4 v2, 0x6
 
-    move-result-object p1
+    if-ge v0, v2, :cond_1
+
+    iget-object v2, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mCards:[Landroid/view/View;
+
+    if-eqz v2, :cond_0
+
+    aget-object v2, v2, v0
+
+    if-eqz v2, :cond_0
+
+    invoke-virtual {v2, v1}, Landroid/view/View;->setTranslationX(F)V
+
+    :cond_0
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_0
+
+    :cond_1
+    invoke-virtual {p0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->updateCarouselTransforms()V
+
+    return-void
+.end method
+
+.method onTransitionFrame(FZZ)V
+    .locals 10
 
     const/high16 v0, 0x3f800000    # 1.0f
 
-    invoke-virtual {p1, v0}, Landroid/view/ViewPropertyAnimator;->alpha(F)Landroid/view/ViewPropertyAnimator;
+    if-eqz p2, :cond_0
 
-    move-result-object p1
+    move p2, p1
 
-    invoke-virtual {p1, v0}, Landroid/view/ViewPropertyAnimator;->scaleX(F)Landroid/view/ViewPropertyAnimator;
+    goto :goto_0
 
-    move-result-object p1
+    :cond_0
+    sub-float p2, v0, p1
 
-    invoke-virtual {p1, v0}, Landroid/view/ViewPropertyAnimator;->scaleY(F)Landroid/view/ViewPropertyAnimator;
+    :goto_0
+    sub-float v1, v0, p2
 
-    move-result-object p1
+    const/high16 v2, 0x43390000    # 185.0f
 
-    const-wide/16 v0, 0xe6
+    mul-float/2addr v2, p2
 
-    invoke-virtual {p1, v0, v1}, Landroid/view/ViewPropertyAnimator;->setDuration(J)Landroid/view/ViewPropertyAnimator;
+    invoke-static {v2}, Ljava/lang/Math;->round(F)I
 
-    move-result-object p1
+    move-result v2
 
-    new-instance v0, Landroid/view/animation/DecelerateInterpolator;
+    shl-int/lit8 v2, v2, 0x18
 
-    const/high16 v1, 0x40000000    # 2.0f
+    const v3, 0x80a0f
 
-    invoke-direct {v0, v1}, Landroid/view/animation/DecelerateInterpolator;-><init>(F)V
+    or-int/2addr v2, v3
 
-    invoke-virtual {p1, v0}, Landroid/view/ViewPropertyAnimator;->setInterpolator(Landroid/animation/TimeInterpolator;)Landroid/view/ViewPropertyAnimator;
+    iget-object v3, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mRootContainer:Landroid/view/View;
 
-    move-result-object p1
+    if-eqz v3, :cond_1
 
-    invoke-virtual {p1}, Landroid/view/ViewPropertyAnimator;->start()V
+    invoke-virtual {v3, v2}, Landroid/view/View;->setBackgroundColor(I)V
 
+    :cond_1
+    invoke-direct {p0, p2}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->updateBlurAndDim(F)V
+
+    iget-object v2, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mScrollView:Landroid/widget/HorizontalScrollView;
+
+    const/4 v3, 0x0
+
+    if-eqz v2, :cond_3
+
+    if-eqz p3, :cond_2
+
+    iget v4, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mHeroScale:F
+
+    sub-float/2addr v4, v0
+
+    mul-float/2addr v4, v1
+
+    add-float/2addr v4, v0
+
+    iget v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mHeroTransY:F
+
+    mul-float/2addr v5, v1
+
+    invoke-virtual {v2, v4}, Landroid/view/View;->setScaleX(F)V
+
+    invoke-virtual {v2, v4}, Landroid/view/View;->setScaleY(F)V
+
+    invoke-virtual {v2, v5}, Landroid/view/View;->setTranslationY(F)V
+
+    invoke-virtual {v2, v0}, Landroid/view/View;->setAlpha(F)V
+
+    goto :goto_1
+
+    :cond_2
+    const v4, 0x3dcccccd    # 0.1f
+
+    mul-float/2addr v4, p2
+
+    const v5, 0x3f666666    # 0.9f
+
+    add-float/2addr v4, v5
+
+    invoke-virtual {v2, v4}, Landroid/view/View;->setScaleX(F)V
+
+    invoke-virtual {v2, v4}, Landroid/view/View;->setScaleY(F)V
+
+    invoke-virtual {v2, p2}, Landroid/view/View;->setAlpha(F)V
+
+    :cond_3
+    :goto_1
+    const v2, 0x3e3851ec    # 0.18f
+
+    sub-float v2, p2, v2
+
+    const v4, 0x3f51eb85    # 0.82f
+
+    div-float/2addr v2, v4
+
+    invoke-static {v3, v2}, Ljava/lang/Math;->max(FF)F
+
+    move-result v2
+
+    invoke-static {v0, v2}, Ljava/lang/Math;->min(FF)F
+
+    move-result v2
+
+    sub-float v4, v0, v2
+
+    iget-object v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mHeaderContainer:Landroid/view/View;
+
+    if-eqz v5, :cond_4
+
+    invoke-virtual {v5, v2}, Landroid/view/View;->setAlpha(F)V
+
+    iget v6, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mHeaderSlidePx:F
+
+    neg-float v6, v6
+
+    mul-float/2addr v6, v4
+
+    invoke-virtual {v5, v6}, Landroid/view/View;->setTranslationY(F)V
+
+    :cond_4
+    iget-object v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mFooterContainer:Landroid/view/View;
+
+    if-eqz v5, :cond_5
+
+    invoke-virtual {v5, v2}, Landroid/view/View;->setAlpha(F)V
+
+    iget v2, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mFooterSlidePx:F
+
+    mul-float/2addr v2, v4
+
+    invoke-virtual {v5, v2}, Landroid/view/View;->setTranslationY(F)V
+
+    :cond_5
+    const v2, 0x3df5c28f    # 0.12f
+
+    sub-float v2, p2, v2
+
+    const v4, 0x3f6147ae    # 0.88f
+
+    div-float/2addr v2, v4
+
+    invoke-static {v3, v2}, Ljava/lang/Math;->max(FF)F
+
+    move-result v2
+
+    invoke-static {v0, v2}, Ljava/lang/Math;->min(FF)F
+
+    move-result v2
+
+    sub-float v4, v0, v2
+
+    iget v5, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mSideSlidePx:F
+
+    mul-float/2addr v5, v4
+
+    const v4, 0x3f147ae1    # 0.58f
+
+    mul-float/2addr v4, v2
+
+    const/4 v2, 0x0
+
+    :goto_2
+    const/4 v6, 0x6
+
+    if-ge v2, v6, :cond_a
+
+    iget-object v6, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mCards:[Landroid/view/View;
+
+    if-eqz v6, :cond_9
+
+    aget-object v6, v6, v2
+
+    if-eqz v6, :cond_9
+
+    iget v7, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnchorIndex:I
+
+    if-ne v2, v7, :cond_7
+
+    if-eqz p3, :cond_6
+
+    move v7, v0
+
+    goto :goto_3
+
+    :cond_6
+    move v7, p2
+
+    :goto_3
+    invoke-virtual {v6, v7}, Landroid/view/View;->setAlpha(F)V
+
+    invoke-virtual {v6, v3}, Landroid/view/View;->setTranslationX(F)V
+
+    goto :goto_4
+
+    :cond_7
+    invoke-virtual {v6, v4}, Landroid/view/View;->setAlpha(F)V
+
+    if-ge v2, v7, :cond_8
+
+    neg-float v7, v5
+
+    invoke-virtual {v6, v7}, Landroid/view/View;->setTranslationX(F)V
+
+    goto :goto_4
+
+    :cond_8
+    invoke-virtual {v6, v5}, Landroid/view/View;->setTranslationX(F)V
+
+    :cond_9
+    :goto_4
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_2
+
+    :cond_a
     return-void
 .end method
 
 .method scheduleSnap()V
     .locals 4
 
-    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mScrollView:Landroid/widget/HorizontalScrollView;
+    iget-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnimating:Z
 
     if-eqz v0, :cond_0
+
+    return-void
+
+    :cond_0
+    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mScrollView:Landroid/widget/HorizontalScrollView;
+
+    if-eqz v0, :cond_1
 
     iget-object v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mSnapRunnable:Ljava/lang/Runnable;
 
@@ -1505,7 +2120,7 @@
 
     invoke-virtual {v0, v1, v2, v3}, Landroid/view/View;->postDelayed(Ljava/lang/Runnable;J)Z
 
-    :cond_0
+    :cond_1
     return-void
 .end method
 
@@ -1531,9 +2146,16 @@
 .method snapToNearest()V
     .locals 3
 
-    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mScrollView:Landroid/widget/HorizontalScrollView;
+    iget-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnimating:Z
 
     if-eqz v0, :cond_0
+
+    return-void
+
+    :cond_0
+    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mScrollView:Landroid/widget/HorizontalScrollView;
+
+    if-eqz v0, :cond_1
 
     iget v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mFocusedIndex:I
 
@@ -1553,7 +2175,7 @@
 
     const/4 v2, 0x2
 
-    if-le v0, v2, :cond_0
+    if-le v0, v2, :cond_1
 
     iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mScrollView:Landroid/widget/HorizontalScrollView;
 
@@ -1561,7 +2183,33 @@
 
     invoke-virtual {v0, v1, v2}, Landroid/widget/HorizontalScrollView;->smoothScrollTo(II)V
 
-    :cond_0
+    :cond_1
+    return-void
+.end method
+
+.method startOpenTransition()V
+    .locals 4
+
+    const/4 v0, 0x1
+
+    iput-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnimating:Z
+
+    const/4 v1, -0x1
+
+    iput v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mLastBlur:I
+
+    iget v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mInitialIndex:I
+
+    invoke-virtual {p0, v1}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->computeHeroMetrics(I)V
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p0, v1, v0, v0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->onTransitionFrame(FZZ)V
+
+    const-wide/16 v1, 0x1b8
+
+    invoke-direct {p0, v0, v1, v2, v0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->runTransitionAnimator(ZJZ)V
+
     return-void
 .end method
 
@@ -1578,11 +2226,11 @@
 .end method
 
 .method updateCarouselTransforms()V
-    .locals 7
+    .locals 6
 
     iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mScrollView:Landroid/widget/HorizontalScrollView;
 
-    if-eqz v0, :cond_5
+    if-eqz v0, :cond_6
 
     iget v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mStep:I
 
@@ -1600,7 +2248,7 @@
     :goto_0
     const/4 v2, 0x6
 
-    if-ge v1, v2, :cond_1
+    if-ge v1, v2, :cond_2
 
     iget v2, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mStep:I
 
@@ -1644,13 +2292,18 @@
 
     invoke-virtual {v3, v4}, Landroid/view/View;->setScaleY(F)V
 
+    iget-boolean v4, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnimating:Z
+
+    if-nez v4, :cond_1
+
     invoke-virtual {v3, v2}, Landroid/view/View;->setAlpha(F)V
 
+    :cond_1
     add-int/lit8 v1, v1, 0x1
 
     goto :goto_0
 
-    :cond_1
+    :cond_2
     int-to-float v0, v0
 
     iget v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mStep:I
@@ -1663,36 +2316,36 @@
 
     move-result v0
 
-    if-gez v0, :cond_2
+    if-gez v0, :cond_3
 
     const/4 v0, 0x0
 
-    :cond_2
+    :cond_3
     const/4 v1, 0x5
 
-    if-le v0, v1, :cond_3
+    if-le v0, v1, :cond_4
 
     move v0, v1
 
-    :cond_3
+    :cond_4
     iget v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mFocusedIndex:I
 
-    if-eq v0, v1, :cond_5
+    if-eq v0, v1, :cond_6
 
     iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mFocusedIndex:I
 
     iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mScrollView:Landroid/widget/HorizontalScrollView;
 
-    if-eqz v0, :cond_4
+    if-eqz v0, :cond_5
 
     const/4 v1, 0x4
 
     invoke-virtual {v0, v1}, Landroid/view/View;->performHapticFeedback(I)Z
 
-    :cond_4
+    :cond_5
     invoke-direct {p0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->updateSelectionVisuals()V
 
-    :cond_5
+    :cond_6
     :goto_1
     return-void
 .end method

@@ -42,5 +42,7 @@
 
     invoke-virtual {v0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->updateCarouselTransforms()V
 
+    invoke-virtual {v0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->startOpenTransition()V
+
     return-void
 .end method
