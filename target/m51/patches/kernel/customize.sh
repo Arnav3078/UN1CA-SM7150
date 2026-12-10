@@ -12,9 +12,25 @@ DOWNLOAD_KERNEL()
     fi
 
     KERNEL_REPO="https://api.github.com/repos/kurtnettle/android_kernel_samsung_sm7150/releases/latest"
-    KERNEL_URL=$(curl -s ${GITHUB_TOKEN:+-H "Authorization: token $GITHUB_TOKEN"} \
-        "$KERNEL_REPO" | grep -o 'https://[^"]*m51-ksu[^"]*\.zip' | head -n1)
-    
+    AUTH_TOKEN="${GH_TOKEN:-$GITHUB_TOKEN}"
+    if [ -n "$AUTH_TOKEN" ]; then
+        KERNEL_URL=$(curl -fsSL -H "Authorization: token $AUTH_TOKEN" \
+            "$KERNEL_REPO" 2>/dev/null | grep -o 'https://[^"]*m51-ksu[^"]*\.zip' | head -n1)
+    fi
+    if [ -z "$KERNEL_URL" ]; then
+        KERNEL_URL=$(curl -fsSL "$KERNEL_REPO" 2>/dev/null | grep -o 'https://[^"]*m51-ksu[^"]*\.zip' | head -n1)
+    fi
+    if [ -z "$KERNEL_URL" ]; then
+        LATEST_TAG=$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
+            "https://github.com/kurtnettle/android_kernel_samsung_sm7150/releases/latest" 2>/dev/null | sed 's#.*/tag/##')
+        if [ -n "$LATEST_TAG" ] && [ "$LATEST_TAG" != "latest" ]; then
+            KERNEL_URL="https://github.com/kurtnettle/android_kernel_samsung_sm7150/releases/download/${LATEST_TAG}/LostPrime-m51-ksu_${LATEST_TAG}.zip"
+        fi
+    fi
+    if [ -z "$KERNEL_URL" ]; then
+        KERNEL_URL="https://github.com/kurtnettle/android_kernel_samsung_sm7150/releases/download/20261209-153642/LostPrime-m51-ksu_20261209-153642.zip"
+    fi
+
     DOWNLOAD_FILE "$KERNEL_URL" "$KERNEL_ZIP"
 }
 
