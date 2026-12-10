@@ -11,9 +11,9 @@
 <p align="center">UN1CA <i>(/ˈu.ni.ka/)</i> is a work-in-progress custom firmware for Samsung Galaxy devices.</p>
 
 <p align="center">
-  <a href="https://github.com/salvogiangri/UN1CA/discussions">🚀 Discussions</a>
+  <a href="https://t.me/SammyM51Mods">🚀 Discussions</a>
   •
-  <a href="https://t.me/unicarom">💬 Telegram</a>
+  <a href="https://t.me/SammyM51Mods">💬 Telegram</a>
 </p>
 
 # What is UN1CA?
@@ -28,7 +28,7 @@ Any form of contribution, suggestions, bug report or feature request for the pro
 
 # Features
 ### Core features:
-- Based on the latest stable Galaxy S22 firmware
+- Based on the latest stable Galaxy S23 firmware
 - EROFS powered
 - Galaxy S25 wallpapers/sounds included
 - Galaxy AI support
@@ -97,12 +97,21 @@ This project is licensed under the terms of the [GNU General Public License v3.0
 
 # Credits
 A special thanks goes to the following for their invaluable contributions in no particular order:
+- **[salvogiangri](https://github.com/salvogiangri)** for creating the original UN1CA project and build system
 - **[ShaDisNX255](https://github.com/ShaDisNX255)** for his help, time and for his [NcX ROM](https://github.com/ShaDisNX255/NcX_Stock) which inspired this project
+- **[mehedihjoy0](https://github.com/mehedihjoy0)** for Galaxy M51 device bringup, audio, RIL, display, DFE, and VINTF patches
+- **[pascua28](https://github.com/pascua28)** for SM7150/M51 vibrator, SELinux, display, codecs, and watermark patches
+- **IceOPerry** for his help, support, and contributions to the Galaxy M51 port
+- **[AxionOS](https://github.com/AxionAOSP)** for their Flash Station Canary Play Integrity Fix and keybox spoofing implementation
+- **Vought Project** for Advanced Customisations (Quick Settings, Lock Screen, Pixel Icons, and Hidden Experimental Menu)
+- **[kurtnettle](https://github.com/kurtnettle)** for the LostPrime KSU-Next kernel for Galaxy M51
+- **[ata-kaner](https://github.com/ata-kaner)** for FBEv2, emulated storage, DVFS, and FCM patches
 - **[DavidArsene](https://github.com/DavidArsene)** for his help and time
 - **[paulowesll](https://github.com/paulowesll)** for his help and support
 - **[Simon1511](https://github.com/Simon1511)** for his support and some of the device-specific patches
 - **[ananjaser1211](https://github.com/ananjaser1211)** for troubleshooting and his time
 - **[Fede2782](https://github.com/Fede2782)** for his contributions and help with Exynos/MTK support
+- **[HELLBOY017](https://github.com/HELLBOY017)**, **[someone5678](https://github.com/someone5678)**, **[KhunHtetzNaing](https://github.com/KhunHtetzNaing)**, **CyberK1911**, **@rezoss_reza**, **[utkustnr](https://github.com/utkustnr)**, **[yagzie](https://github.com/yagzie)**, and the **ViPER4Android FX** team for their modules and patches
 - **[iDrinkCoffee](https://github.com/iDrinkCoffee-TG)** and **[RisenID](https://github.com/RisenID)** for their support
 - **[LineageOS Team](https://www.lineageos.org/)** for their original [OTA updater implementation](https://github.com/LineageOS/android_packages_apps_Updater)
 - *All the UN1CA project forks, contributors, testers and users ❤️*
