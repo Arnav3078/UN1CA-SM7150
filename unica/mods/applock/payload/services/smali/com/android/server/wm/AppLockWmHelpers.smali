@@ -43,6 +43,19 @@
     return-object p2
 .end method
 
+.method public static authorizeFolderBypassIfNeeded(Lcom/android/server/wm/ActivityStarter;Lcom/android/server/wm/ActivityRecord;)V
+    .locals 1
+
+    if-eqz p1, :cond_0
+
+    iget-object v0, p1, Lcom/android/server/wm/ActivityRecord;->task:Lcom/android/server/wm/Task;
+
+    invoke-static {p0, p1, v0}, Lcom/android/server/wm/AppLockWmHelpers;->authorizeFolderBypassIfNeeded(Lcom/android/server/wm/ActivityStarter;Lcom/android/server/wm/ActivityRecord;Lcom/android/server/wm/Task;)V
+
+    :cond_0
+    return-void
+.end method
+
 .method public static authorizeFolderBypassIfNeeded(Lcom/android/server/wm/ActivityStarter;Lcom/android/server/wm/ActivityRecord;Lcom/android/server/wm/Task;)V
     .locals 2
 

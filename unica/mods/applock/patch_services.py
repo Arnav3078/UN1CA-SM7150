@@ -1683,7 +1683,7 @@ def patch_wm(srv_dir):
         "ActivityStarter.startActivityInner authorize/keyguard_overlays",
         guard=":cond_app_lock_fg_kg",
     )
-    if ":cond_app_lock_bypass2" not in txt:
+    if "authorizeFolderBypassIfNeeded(Lcom/android/server/wm/ActivityStarter;Lcom/android/server/wm/ActivityRecord;)V" not in txt and ":cond_app_lock_bypass2" not in txt:
         m = re.search(
             r"(    iget-object (v\d+), (v\d+), Lcom/android/server/wm/ActivityStarter;->mLastStartActivityRecord:Lcom/android/server/wm/ActivityRecord;\n\n"
             r"    invoke-virtual \{\3, \2\}, Lcom/android/server/wm/ActivityStarter;->recordTransientLaunchIfNeeded\(Lcom/android/server/wm/ActivityRecord;\)V)",
@@ -1692,13 +1692,9 @@ def patch_wm(srv_dir):
         if not m:
             raise RuntimeError("[ActivityStarter.startActivityInner authorize_2] anchor not found")
         v_tmp, v_this = m.group(2), m.group(3)
-        v_task = next(r for r in ("v2", "v1", "v0", "v3") if r not in (v_this, v_tmp))
         inject = (
             f"    iget-object {v_tmp}, {v_this}, Lcom/android/server/wm/ActivityStarter;->mStartActivity:Lcom/android/server/wm/ActivityRecord;\n\n"
-            f"    if-eqz {v_tmp}, :cond_app_lock_bypass2\n\n"
-            f"    iget-object {v_task}, {v_tmp}, Lcom/android/server/wm/ActivityRecord;->task:Lcom/android/server/wm/Task;\n\n"
-            f"    invoke-static {{{v_this}, {v_tmp}, {v_task}}}, Lcom/android/server/wm/AppLockWmHelpers;->authorizeFolderBypassIfNeeded(Lcom/android/server/wm/ActivityStarter;Lcom/android/server/wm/ActivityRecord;Lcom/android/server/wm/Task;)V\n\n"
-            f"    :cond_app_lock_bypass2\n"
+            f"    invoke-static {{{v_this}, {v_tmp}}}, Lcom/android/server/wm/AppLockWmHelpers;->authorizeFolderBypassIfNeeded(Lcom/android/server/wm/ActivityStarter;Lcom/android/server/wm/ActivityRecord;)V\n\n"
         )
         txt = txt[:m.start(1)] + inject + txt[m.start(1):]
     write_smali(p, txt)
