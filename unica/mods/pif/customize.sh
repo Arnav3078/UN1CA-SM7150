@@ -45,19 +45,19 @@ for fname, fields in targets.items():
         f.write(text)
 PYEOF
 
-# Pre-bake fresh Pixel Beta PIF & enable Banking Shield / Auto-Update by default
+# Pre-bake fresh Pixel Canary PIF (AxionOS Canary 202611) & enable Banking Shield / Auto-Update by default
 SET_PROP "system" "persist.sys.unica.pif" "true"
 SET_PROP "system" "persist.sys.unica.banking_shield" "true"
 SET_PROP "system" "persist.sys.unica.spoof_auto" "true"
-SET_PROP "system" "persist.sys.pif.version" "20261011"
-SET_PROP "system" "persist.sys.pif.fingerprint" "google/bluejay_beta/bluejay:CANARY/ZP11.260918.007/16484274:user/release-keys"
-SET_PROP "system" "persist.sys.pif.product" "bluejay_beta"
-SET_PROP "system" "persist.sys.pif.device" "bluejay"
+SET_PROP "system" "persist.sys.pif.version" "20261104"
+SET_PROP "system" "persist.sys.pif.fingerprint" "google/felix_beta/felix:CANARY/ZP11.261016.008/16754936:user/release-keys"
+SET_PROP "system" "persist.sys.pif.product" "felix_beta"
+SET_PROP "system" "persist.sys.pif.device" "felix"
 SET_PROP "system" "persist.sys.pif.manufacturer" "Google"
 SET_PROP "system" "persist.sys.pif.brand" "google"
-SET_PROP "system" "persist.sys.pif.model" "Pixel 6a"
+SET_PROP "system" "persist.sys.pif.model" "Pixel Fold"
 SET_PROP "system" "persist.sys.pif.release" "CANARY"
-SET_PROP "system" "persist.sys.pif.incremental" "16484274"
-SET_PROP "system" "persist.sys.pif.id" "ZP11.260918.007"
-SET_PROP "system" "persist.sys.pif.security_patch" "2026-10-05"
-SET_PROP "system" "persist.sys.pif.first_api_level" "32"
+SET_PROP "system" "persist.sys.pif.incremental" "16754936"
+SET_PROP "system" "persist.sys.pif.id" "ZP11.261016.008"
+SET_PROP "system" "persist.sys.pif.security_patch" "2026-11-05"
+SET_PROP "system" "persist.sys.pif.first_api_level" "33"

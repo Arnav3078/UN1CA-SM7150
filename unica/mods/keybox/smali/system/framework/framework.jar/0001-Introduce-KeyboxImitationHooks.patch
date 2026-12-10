@@ -2454,7 +2454,7 @@ new file mode 100644
 index 00000000..23b13b4b
 --- /dev/null
 +++ b/smali_classes6/io/mesalabs/unica/KeyboxChainGenerator.smali
-@@ -0,0 +1,1594 @@
+@@ -0,0 +1,1604 @@
 +.class final Lio/mesalabs/unica/KeyboxChainGenerator;
 +.super Ljava/lang/Object;
 +.source "KeyboxChainGenerator.java"
@@ -3834,20 +3834,6 @@ index 00000000..23b13b4b
 +    goto :goto_a
 +
 +    :cond_10
-+    new-instance v0, Lcom/android/internal/org/bouncycastle/operator/jcajce/JcaContentSignerBuilder;
-+
-+    if-eqz v2, :cond_11
-+
-+    const-string v1, "SHA256withRSA"
-+
-+    goto :goto_7
-+
-+    :cond_11
-+    const-string v1, "SHA256withECDSA"
-+
-+    :goto_7
-+    invoke-direct {v0, v1}, Lcom/android/internal/org/bouncycastle/operator/jcajce/JcaContentSignerBuilder;-><init>(Ljava/lang/String;)V
-+
 +    if-nez v6, :cond_12
 +
 +    invoke-virtual/range {p0 .. p0}, Ljava/security/KeyPair;->getPrivate()Ljava/security/PrivateKey;
@@ -3887,6 +3873,30 @@ index 00000000..23b13b4b
 +    move-result-object v1
 +
 +    :goto_9
++    new-instance v0, Lcom/android/internal/org/bouncycastle/operator/jcajce/JcaContentSignerBuilder;
++
++    const-string v2, "RSA"
++
++    invoke-interface {v1}, Ljava/security/PrivateKey;->getAlgorithm()Ljava/lang/String;
++
++    move-result-object v8
++
++    invoke-virtual {v2, v8}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_ec_sig
++
++    const-string v2, "SHA256withRSA"
++
++    goto :goto_sig
++
++    :cond_ec_sig
++    const-string v2, "SHA256withECDSA"
++
++    :goto_sig
++    invoke-direct {v0, v2}, Lcom/android/internal/org/bouncycastle/operator/jcajce/JcaContentSignerBuilder;-><init>(Ljava/lang/String;)V
++
 +    invoke-virtual {v0, v1}, Lcom/android/internal/org/bouncycastle/operator/jcajce/JcaContentSignerBuilder;->build(Ljava/security/PrivateKey;)Lcom/android/internal/org/bouncycastle/operator/ContentSigner;
 +
 +    move-result-object v0

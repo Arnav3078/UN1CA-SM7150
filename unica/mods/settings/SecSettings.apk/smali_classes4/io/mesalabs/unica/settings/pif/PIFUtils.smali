@@ -35,7 +35,7 @@
 
     const-string v0, "persist.sys.pif.version"
 
-    const-string v1, "20261011"
+    const-string v1, "20261104"
 
     invoke-static {v0, v1}, Landroid/os/SemSystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 

@@ -172,9 +172,9 @@ index 00000000..52e34332
 +
 +.field private static final blacklist PIF_DEVICE:Ljava/lang/String; = "null"
 +
-+.field private static final blacklist PIF_DEVICE_INITIAL_SDK_INT:Ljava/lang/String; = "32"
++.field private static final blacklist PIF_DEVICE_INITIAL_SDK_INT:Ljava/lang/String; = "33"
 +
-+.field private static final blacklist PIF_FINGERPRINT:Ljava/lang/String; = "google/bluejay_beta/bluejay:CANARY/ZP11.260918.007/16484274:user/release-keys"
++.field private static final blacklist PIF_FINGERPRINT:Ljava/lang/String; = "google/felix_beta/felix:CANARY/ZP11.261016.008/16754936:user/release-keys"
 +
 +.field private static final blacklist PIF_ID:Ljava/lang/String; = "null"
 +
@@ -188,9 +188,9 @@ index 00000000..52e34332
 +
 +.field private static final blacklist PIF_RELEASE:Ljava/lang/String; = "null"
 +
-+.field private static final blacklist PIF_SECURITY_PATCH:Ljava/lang/String; = "2026-10-05"
++.field private static final blacklist PIF_SECURITY_PATCH:Ljava/lang/String; = "2026-11-05"
 +
-+.field private static final blacklist PIF_VERSION:Ljava/lang/String; = "20261016"
++.field private static final blacklist PIF_VERSION:Ljava/lang/String; = "20261104"
 +
 +.field private static final blacklist TAG:Ljava/lang/String; = "PlayIntegrityHooks"
 +
@@ -1077,7 +1077,7 @@ index 00000000..52e34332
 +    :cond_7
 +    const-string v0, "persist.sys.pif.fingerprint"
 +
-+    const-string v2, "google/bluejay_beta/bluejay:CANARY/ZP11.260918.007/16484274:user/release-keys"
++    const-string v2, "google/felix_beta/felix:CANARY/ZP11.261016.008/16754936:user/release-keys"
 +
 +    invoke-static {v0, v2}, Landroid/os/SemSystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
@@ -1112,7 +1112,7 @@ index 00000000..52e34332
 +    :cond_8
 +    const-string v0, "persist.sys.pif.security_patch"
 +
-+    const-string v2, "2026-10-05"
++    const-string v2, "2026-11-05"
 +
 +    invoke-static {v0, v2}, Landroid/os/SemSystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
@@ -1147,7 +1147,7 @@ index 00000000..52e34332
 +    :cond_9
 +    const-string v0, "persist.sys.pif.first_api_level"
 +
-+    const-string v2, "32"
++    const-string v2, "33"
 +
 +    invoke-static {v0, v2}, Landroid/os/SemSystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +

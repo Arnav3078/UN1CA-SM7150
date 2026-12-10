@@ -427,6 +427,7 @@ SMALI_PATCH "system" "system/framework/services.jar" \
     "<clinit>()V" \
     "sput-boolean v0, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_SIDE:Z" \
     "    sput-boolean v2, Lcom/android/server/biometrics/SemBiometricFeature;->FP_FEATURE_SENSOR_IS_SIDE:Z"
+python3 "$MODPATH/patch_fp_gesture.py" "$APKTOOL_DIR"
 SMALI_PATCH "system" "system/framework/services.jar" \
     "smali_classes2/com/android/server/power/PowerManagerUtil.smali" "replace" \
     "<clinit>()V" \
