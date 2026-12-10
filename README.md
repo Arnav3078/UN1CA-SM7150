@@ -2,10 +2,10 @@
   <img loading="lazy" src="readme-res/banner.png"/>
 </h1>
 <p align="center">
-  <a href="https://github.com/salvogiangri/UN1CA/blob/sixteen/LICENSE"><img loading="lazy" src="https://img.shields.io/github/license/salvogiangri/UN1CA?style=for-the-badge&logo=github"/></a>
-  <a href="https://github.com/salvogiangri/UN1CA/commits/sixteen"><img loading="lazy" src="https://img.shields.io/github/last-commit/salvogiangri/UN1CA/sixteen?style=for-the-badge"/></a>
-  <a href="https://github.com/salvogiangri/UN1CA/stargazers"><img loading="lazy" src="https://img.shields.io/github/stars/salvogiangri/UN1CA?style=for-the-badge"/></a>
-  <a href="https://github.com/salvogiangri/UN1CA/actions/workflows/ci.yml"><img loading="lazy" src="https://img.shields.io/github/actions/workflow/status/salvogiangri/UN1CA/ci.yml?style=for-the-badge"/></a>
+  <a href="https://github.com/Arnav3078/UN1CA-SM7150/blob/seventeen/LICENSE"><img loading="lazy" src="https://img.shields.io/github/license/Arnav3078/UN1CA-SM7150?style=for-the-badge&logo=github"/></a>
+  <a href="https://github.com/Arnav3078/UN1CA-SM7150/commits/seventeen"><img loading="lazy" src="https://img.shields.io/github/last-commit/Arnav3078/UN1CA-SM7150/seventeen?style=for-the-badge"/></a>
+  <a href="https://github.com/Arnav3078/UN1CA-SM7150/stargazers"><img loading="lazy" src="https://img.shields.io/github/stars/Arnav3078/UN1CA-SM7150?style=for-the-badge"/></a>
+  <a href="https://github.com/Arnav3078/UN1CA-SM7150/actions/workflows/build-gofile.yml"><img loading="lazy" src="https://img.shields.io/github/actions/workflow/status/Arnav3078/UN1CA-SM7150/build-gofile.yml?branch=seventeen&style=for-the-badge"/></a>
   <a href="https://crowdin.com/project/UN1CA"><img loading="lazy" src="https://img.shields.io/badge/Crowdin-263238?style=for-the-badge&logo=crowdin"/></a>
 </p>
 <p align="center">UN1CA <i>(/ˈu.ni.ka/)</i> is a work-in-progress custom firmware for Samsung Galaxy devices.</p>
@@ -93,7 +93,7 @@ This project is licensed under the terms of the [GNU General Public License v3.0
 - [platform_build](https://android.googlesource.com/platform/build/) (ext4_utils, f2fs_utils, signapk), licensed under the [Apache License 2.0](https://source.android.com/docs/setup/about/licenses)
 
 # Contributors
-<a href="https://github.com/salvogiangri/UN1CA/graphs/contributors"><img loading="lazy" src="https://contrib.rocks/image?repo=salvogiangri/UN1CA"/></a>
+<a href="https://github.com/Arnav3078/UN1CA-SM7150/graphs/contributors"><img loading="lazy" src="https://contrib.rocks/image?repo=Arnav3078/UN1CA-SM7150"/></a>
 
 # Credits
 A special thanks goes to the following for their invaluable contributions in no particular order:
