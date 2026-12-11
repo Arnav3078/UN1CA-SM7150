@@ -1105,7 +1105,7 @@ def patch_ext_impl(fp_dir: str) -> None:
         flags=re.DOTALL,
     )
 
-    if "initGestureManager()V" not in code:
+    if ".method public final initGestureManager()V" not in code:
         code = code + "\n" + init_method
 
     with open(target, "w", encoding="utf-8", newline="\n") as f:
