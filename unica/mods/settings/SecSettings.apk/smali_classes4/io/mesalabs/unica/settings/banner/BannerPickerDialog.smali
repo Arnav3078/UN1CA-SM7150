@@ -12,6 +12,8 @@
 
 .field private mAnchorIndex:I
 
+.field private mAppliedIndex:I
+
 .field private mAnimating:Z
 
 .field private mBorders:[Landroid/graphics/drawable/GradientDrawable;
@@ -78,6 +80,8 @@
     const/4 v0, -0x1
 
     iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mLastBlur:I
+
+    iput v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAppliedIndex:I
 
     const/high16 v0, 0x3fa00000    # 1.25f
 
@@ -253,7 +257,7 @@
 
     invoke-virtual {v7, v5, v1}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    const/4 v1, 0x6
+    const/16 v1, 0x8
 
     new-array v9, v1, [Landroid/view/View;
 
@@ -488,7 +492,7 @@
 
     add-int/lit8 v12, v12, 0x1
 
-    const/4 v1, 0x6
+    const/16 v1, 0x8
 
     goto/16 :goto_0
 
@@ -573,7 +577,7 @@
 
     invoke-virtual {p1, v0, v5}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    const/4 v5, 0x6
+    const/16 v5, 0x8
 
     new-array v6, v5, [Landroid/view/View;
 
@@ -648,7 +652,7 @@
 
     add-int/lit8 v9, v9, 0x1
 
-    const/4 v5, 0x6
+    const/16 v5, 0x8
 
     goto :goto_0
 
@@ -1198,7 +1202,7 @@
 
     move-result v1
 
-    const/4 v2, 0x6
+    const/16 v2, 0x8
 
     if-ge v1, v2, :cond_0
 
@@ -1318,6 +1322,8 @@
 
     move-result v4
 
+    const/16 v3, 0x8
+
     const/4 v5, 0x0
 
     :goto_1
@@ -1391,7 +1397,7 @@
 
     add-int/lit8 v5, v5, 0x1
 
-    const/4 v3, 0x6
+    const/16 v3, 0x8
 
     goto :goto_1
 
@@ -1416,6 +1422,8 @@
     iput-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mDismissing:Z
 
     iput-boolean v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAnimating:Z
+
+    iput p1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAppliedIndex:I
 
     invoke-virtual {p0}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->cancelSnap()V
 
@@ -1851,7 +1859,7 @@
     const/4 v1, 0x0
 
     :goto_0
-    const/4 v2, 0x6
+    const/16 v2, 0x8
 
     if-ge v0, v2, :cond_1
 
@@ -2038,7 +2046,7 @@
     const/4 v2, 0x0
 
     :goto_2
-    const/4 v6, 0x6
+    const/16 v6, 0x8
 
     if-ge v2, v6, :cond_a
 
@@ -2225,6 +2233,25 @@
     return-void
 .end method
 
+.method maybePromptTheme()V
+    .locals 2
+
+    iget v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAppliedIndex:I
+
+    if-ltz v0, :cond_0
+
+    const/4 v1, -0x1
+
+    iput v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAppliedIndex:I
+
+    iget-object p0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
+
+    invoke-static {p0, v0}, Lio/mesalabs/unica/settings/banner/BannerThemeDialog;->showPrompt(Landroid/content/Context;I)V
+
+    :cond_0
+    return-void
+.end method
+
 .method updateCarouselTransforms()V
     .locals 6
 
@@ -2246,7 +2273,7 @@
     const/4 v1, 0x0
 
     :goto_0
-    const/4 v2, 0x6
+    const/16 v2, 0x8
 
     if-ge v1, v2, :cond_2
 

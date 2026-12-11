@@ -28,7 +28,7 @@ import os, re, sys
 os_dir = sys.argv[1]
 targets = {
     "Build.smali": ["BRAND", "DEVICE", "FINGERPRINT", "ID", "MANUFACTURER", "MODEL", "PRODUCT", "TAGS", "TYPE"],
-    "Build$VERSION.smali": ["DEVICE_INITIAL_SDK_INT", "INCREMENTAL", "RELEASE", "SECURITY_PATCH"],
+    "Build$VERSION.smali": ["DEVICE_INITIAL_SDK_INT", "INCREMENTAL", "RELEASE", "SECURITY_PATCH", "SEM_FIRST_SDK_INT"],
 }
 for fname, fields in targets.items():
     p = os.path.join(os_dir, fname)
