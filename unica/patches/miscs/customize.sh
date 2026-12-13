@@ -51,3 +51,5 @@ SMALI_PATCH "system" "system/framework/services.jar" \
 # Restore LockPatternUtils.getLockoutAttemptDeadline(I)J for BiometricSetting
 APPLY_PATCH "system" "system/framework/framework.jar" \
     "$MODPATH/framework.jar/0001-Restore-LockPatternUtils-getLockoutAttemptDeadline.patch"
+APPLY_PATCH "system" "system/framework/framework.jar" \
+    "$MODPATH/framework.jar/0002-Compat-LockPatternChecker-OnVerifyCallback.patch"

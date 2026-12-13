@@ -1,0 +1,22 @@
+diff --git a/smali/com/android/server/biometrics/sensors/fingerprint/aidl/SemFpAidlResponseHandler$$ExternalSyntheticLambda8.smali b/smali/com/android/server/biometrics/sensors/fingerprint/aidl/SemFpAidlResponseHandler$$ExternalSyntheticLambda8.smali
+index cd478ed..9d1b0d4 100644
+--- a/smali/com/android/server/biometrics/sensors/fingerprint/aidl/SemFpAidlResponseHandler$$ExternalSyntheticLambda8.smali
++++ b/smali/com/android/server/biometrics/sensors/fingerprint/aidl/SemFpAidlResponseHandler$$ExternalSyntheticLambda8.smali
+@@ -114,6 +114,8 @@
+     goto :goto_4c
+ 
+     :cond_5a
++    move v2, p0
++
+     iget-object p0, v0, Lcom/android/server/biometrics/sensors/fingerprint/aidl/SemFpAidlResponseHandler;->mHalCallbackEx:Lcom/android/server/biometrics/sensors/fingerprint/SemFpCallbackDispatcher;
+ 
+     iget-object p0, p0, Lcom/android/server/biometrics/sensors/fingerprint/SemFpCallbackDispatcher;->mEventListeners:Ljava/util/List;
+@@ -135,7 +137,7 @@
+ 
+     check-cast v1, Lcom/android/server/biometrics/sensors/fingerprint/SemFpEventListener;
+ 
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
++    invoke-interface {v1, v2}, Lcom/android/server/biometrics/sensors/fingerprint/SemFpEventListener;->onGestureEvent(I)V
+ 
+     goto :goto_64
+ 
