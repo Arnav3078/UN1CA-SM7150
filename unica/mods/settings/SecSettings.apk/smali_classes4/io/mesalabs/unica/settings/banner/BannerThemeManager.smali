@@ -688,7 +688,7 @@
 .end method
 
 .method public static applyBannerPaletteSync(Landroid/content/Context;I)Z
-    .registers 6
+    .registers 9
 
     const/4 v0, 0x0
 
@@ -717,6 +717,83 @@
     return v0
 
     :cond_15
+    if-eqz p0, :cond_settings_skip
+
+    :try_start_settings
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v3
+
+    const-string/jumbo v4, "wallpapertheme_state"
+
+    const/4 v5, 0x1
+
+    invoke-static {v3, v4, v5}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+
+    const-string/jumbo v4, "wallpapertheme_color_is_gray"
+
+    invoke-static {v3, v4, v0}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+
+    const/16 v4, 0x8
+
+    invoke-static {p1, v0, v4}, Lio/mesalabs/unica/settings/banner/BannerThemeManager;->getColor(III)I
+
+    move-result v4
+
+    const v5, 0xffffff
+
+    and-int/2addr v4, v5
+
+    const-string v5, "#%06X"
+
+    const/4 p1, 0x1
+
+    new-array p1, p1, [Ljava/lang/Object;
+
+    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v4
+
+    aput-object v4, p1, v0
+
+    invoke-static {v5, p1}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v4
+
+    new-instance v5, Lorg/json/JSONObject;
+
+    invoke-direct {v5}, Lorg/json/JSONObject;-><init>()V
+
+    const-string v0, "android.theme.customization.color_source"
+
+    const-string v6, "preset"
+
+    invoke-virtual {v5, v0, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    const-string v0, "android.theme.customization.theme_style"
+
+    const-string v6, "TONAL_SPOT"
+
+    invoke-virtual {v5, v0, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    const-string v0, "android.theme.customization.system_palette"
+
+    invoke-virtual {v5, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    const-string/jumbo v0, "theme_customization_overlay_packages"
+
+    invoke-virtual {v5}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-static {v3, v0, v4}, Landroid/provider/Settings$Secure;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
+    :try_end_settings
+    .catch Ljava/lang/Throwable; {:try_start_settings .. :try_end_settings} :catch_settings
+
+    :catch_settings
+    :cond_settings_skip
+    const/4 v0, 0x0
+
     const-string v3, "TONAL_SPOT"
 
     invoke-interface {v2, v1, v1, v0, v3}, Landroid/content/om/IOverlayManager;->applyWallpaperColorWithStyle(Ljava/util/List;Ljava/util/List;ZLjava/lang/String;)V

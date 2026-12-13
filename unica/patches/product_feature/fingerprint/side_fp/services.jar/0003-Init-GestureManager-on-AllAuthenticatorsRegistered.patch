@@ -1,0 +1,13 @@
+diff --git a/smali/com/android/server/biometrics/sensors/fingerprint/FingerprintService$2.smali b/smali/com/android/server/biometrics/sensors/fingerprint/FingerprintService$2.smali
+index a10a460..236f866 100644
+--- a/smali/com/android/server/biometrics/sensors/fingerprint/FingerprintService$2.smali
++++ b/smali/com/android/server/biometrics/sensors/fingerprint/FingerprintService$2.smali
+@@ -191,6 +191,8 @@
+     :cond_99
+     iput-boolean v2, p0, Lcom/android/server/biometrics/sensors/fingerprint/SemFingerprintServiceExtImpl;->mHasUdfps:Z
+ 
++    invoke-virtual {p0}, Lcom/android/server/biometrics/sensors/fingerprint/SemFingerprintServiceExtImpl;->initGestureManager()V
++
+     return-void
+ 
+     :catchall_9c
