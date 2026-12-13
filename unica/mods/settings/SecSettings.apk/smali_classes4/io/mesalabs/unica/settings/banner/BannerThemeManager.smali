@@ -717,6 +717,46 @@
     return v0
 
     :cond_15
+    if-gez p1, :cond_apply_palette
+
+    if-eqz p0, :cond_reset_om
+
+    :try_start_reset
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v3
+
+    const-string/jumbo v4, "wallpapertheme_state"
+
+    invoke-static {v3, v4, v0}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+
+    const-string/jumbo v4, "wallpapertheme_color_is_gray"
+
+    invoke-static {v3, v4, v0}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+
+    const-string/jumbo v4, "theme_customization_overlay_packages"
+
+    const-string/jumbo v5, "{}"
+
+    invoke-static {v3, v4, v5}, Landroid/provider/Settings$Secure;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
+    :try_end_reset
+    .catch Ljava/lang/Throwable; {:try_start_reset .. :try_end_reset} :catch_reset
+
+    :catch_reset
+    :cond_reset_om
+    const/4 v1, 0x0
+
+    const-string v3, "TONAL_SPOT"
+
+    invoke-interface {v2, v1, v1, v0, v3}, Landroid/content/om/IOverlayManager;->applyWallpaperColorWithStyle(Ljava/util/List;Ljava/util/List;ZLjava/lang/String;)V
+
+    invoke-interface {v2}, Landroid/content/om/IOverlayManager;->resetColorThemeInitialization()V
+
+    const/4 p0, 0x1
+
+    return p0
+
+    :cond_apply_palette
     if-eqz p0, :cond_settings_skip
 
     :try_start_settings

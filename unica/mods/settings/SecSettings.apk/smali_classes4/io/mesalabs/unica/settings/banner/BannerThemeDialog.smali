@@ -381,6 +381,84 @@
 
     invoke-direct {v4, p1}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
 
+    const-string v5, "Reset"
+
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    const/high16 v5, 0x41600000    # 14.0f
+
+    invoke-virtual {v4, v5}, Landroid/widget/TextView;->setTextSize(F)V
+
+    sget-object v6, Landroid/graphics/Typeface;->DEFAULT_BOLD:Landroid/graphics/Typeface;
+
+    invoke-virtual {v4, v6}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+
+    const/16 v7, 0x11
+
+    invoke-virtual {v4, v7}, Landroid/widget/TextView;->setGravity(I)V
+
+    iget-boolean v8, p0, Lio/mesalabs/unica/settings/banner/BannerThemeDialog;->mIsDark:Z
+
+    if-eqz v8, :cond_reset_light
+
+    const v8, -0x191710
+
+    goto :goto_reset_color
+
+    :cond_reset_light
+    const v8, -0xd9d5cc
+
+    :goto_reset_color
+    invoke-virtual {v4, v8}, Landroid/widget/TextView;->setTextColor(I)V
+
+    new-instance v8, Landroid/graphics/drawable/GradientDrawable;
+
+    invoke-direct {v8}, Landroid/graphics/drawable/GradientDrawable;-><init>()V
+
+    invoke-virtual {v8, v3}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V
+
+    const v5, 0x1a808080
+
+    invoke-virtual {v8, v5}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
+
+    invoke-virtual {v4, v8}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
+
+    new-instance v5, Lio/mesalabs/unica/settings/banner/BannerThemeDialog$ResetClickListener;
+
+    invoke-direct {v5, p0}, Lio/mesalabs/unica/settings/banner/BannerThemeDialog$ResetClickListener;-><init>(Lio/mesalabs/unica/settings/banner/BannerThemeDialog;)V
+
+    invoke-virtual {v4, v5}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    new-instance v5, Landroid/widget/LinearLayout$LayoutParams;
+
+    const/4 v8, -0x2
+
+    invoke-direct {v5, v8, v2}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+
+    const/16 v8, 0xe
+
+    invoke-direct {p0, v8}, Lio/mesalabs/unica/settings/banner/BannerThemeDialog;->dp(I)I
+
+    move-result v8
+
+    const/4 v6, 0x0
+
+    invoke-virtual {v4, v8, v6, v8, v6}, Landroid/widget/TextView;->setPadding(IIII)V
+
+    const/16 v8, 0xa
+
+    invoke-direct {p0, v8}, Lio/mesalabs/unica/settings/banner/BannerThemeDialog;->dp(I)I
+
+    move-result v8
+
+    iput v8, v5, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
+
+    invoke-virtual {v0, v4, v5}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    new-instance v4, Landroid/widget/TextView;
+
+    invoke-direct {v4, p1}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+
     const-string v5, "Keep current"
 
     invoke-virtual {v4, v5}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
@@ -1431,6 +1509,20 @@
     iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerThemeDialog;->mContext:Landroid/content/Context;
 
     iget v1, p0, Lio/mesalabs/unica/settings/banner/BannerThemeDialog;->mIndex:I
+
+    invoke-static {v0, v1}, Lio/mesalabs/unica/settings/banner/BannerThemeManager;->applyBannerPalette(Landroid/content/Context;I)V
+
+    invoke-virtual {p0}, Landroid/app/Dialog;->dismiss()V
+
+    return-void
+.end method
+
+.method resetTheme()V
+    .registers 3
+
+    iget-object v0, p0, Lio/mesalabs/unica/settings/banner/BannerThemeDialog;->mContext:Landroid/content/Context;
+
+    const/4 v1, -0x1
 
     invoke-static {v0, v1}, Lio/mesalabs/unica/settings/banner/BannerThemeManager;->applyBannerPalette(Landroid/content/Context;I)V
 
