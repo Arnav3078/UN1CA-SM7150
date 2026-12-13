@@ -1,0 +1,38 @@
+diff --git a/smali_classes6/com/android/internal/widget/LockPatternUtils.smali b/smali_classes6/com/android/internal/widget/LockPatternUtils.smali
+index e2b12ba..fb01dbc 100644
+--- a/smali_classes6/com/android/internal/widget/LockPatternUtils.smali
++++ b/smali_classes6/com/android/internal/widget/LockPatternUtils.smali
+@@ -3429,6 +3429,33 @@
+     return-wide p0
+ .end method
+ 
++.method public blacklist getLockoutAttemptDeadline(I)J
++    .locals 2
++
++    invoke-virtual {p0, p1}, Lcom/android/internal/widget/LockPatternUtils;->getLockoutEndTime(I)Ljava/time/Duration;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    invoke-virtual {v0}, Ljava/time/Duration;->isZero()Z
++
++    move-result v1
++
++    if-nez v1, :cond_0
++
++    invoke-virtual {v0}, Ljava/time/Duration;->toMillis()J
++
++    move-result-wide v0
++
++    return-wide v0
++
++    :cond_0
++    const-wide/16 v0, 0x0
++
++    return-wide v0
++.end method
++
+ .method public blacklist getLockoutEndTime(I)Ljava/time/Duration;
+     .locals 2
+ 

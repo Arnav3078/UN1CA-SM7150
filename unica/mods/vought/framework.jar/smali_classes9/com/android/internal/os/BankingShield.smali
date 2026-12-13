@@ -493,6 +493,14 @@
 
     move-result v0
 
+    if-nez v0, :cond_e
+
+    const-string v0, "persist.log.tag.AlwaysStrong"
+
+    invoke-virtual {p0, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v0
+
     if-eqz v0, :cond_d
 
     goto :goto_3

@@ -111,6 +111,8 @@
 
     <string name="vought_ui_settings_title">UI customizations</string>
     <string name="vought_ui_settings_summary">Dynamic Island, fonts, AOD, phone image, hide IMEI</string>
+    <string name="unica_fluid_ui_title">Fluid UI</string>
+    <string name="unica_fluid_ui_summary">Open OneFluid notification and island settings</string>
     <string name="vought_motion_settings_title">Animation settings</string>
     <string name="vought_motion_settings_summary">FluidMotion presets, Quick Panel, Notification and Unlock tuning</string>
     <string name="vought_island_settings_title">Dynamic Island settings</string>

@@ -470,7 +470,7 @@
 
     invoke-direct {v1, v2, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
 
-    const/4 v6, 0x5
+    const/4 v6, 0x7
 
     if-ge v12, v6, :cond_3
 
@@ -2348,7 +2348,7 @@
     const/4 v0, 0x0
 
     :cond_3
-    const/4 v1, 0x5
+    const/4 v1, 0x7
 
     if-le v0, v1, :cond_4
 

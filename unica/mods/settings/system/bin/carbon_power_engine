@@ -5,8 +5,13 @@
 #
 
 MODE="$1"
+if [ "$MODE" = "light" ] || [ "$MODE" = "normal" ] || [ "$MODE" = "balanced" ] || [ "$MODE" = "performance" ]; then
+    echo "$MODE" > /data/system/.unica_power_mode 2>/dev/null
+fi
 [ -z "$MODE" ] && MODE=$(getprop persist.sys.carbon.power_mode)
-[ -z "$MODE" ] && MODE="normal"
+[ -z "$MODE" ] && [ -f /data/system/.unica_power_mode ] && MODE=$(cat /data/system/.unica_power_mode 2>/dev/null)
+[ -z "$MODE" ] && MODE=$(settings get global unica_carbon_power_mode 2>/dev/null)
+[ -z "$MODE" ] || [ "$MODE" = "null" ] && MODE="normal"
 
 apply_zram() {
     # Virtual Memory tuning for high responsiveness
@@ -167,7 +172,15 @@ SVCEOF
 
         # 5. Apply persistent performance mode
         CURRENT=$(getprop persist.sys.carbon.power_mode)
+        if [ -z "$CURRENT" ] && [ -f /data/system/.unica_power_mode ]; then
+            CURRENT=$(cat /data/system/.unica_power_mode 2>/dev/null)
+        fi
+        if [ -z "$CURRENT" ]; then
+            CURRENT=$(settings get global unica_carbon_power_mode 2>/dev/null)
+            [ "$CURRENT" = "null" ] && CURRENT=""
+        fi
         [ -z "$CURRENT" ] && CURRENT="normal"
+        setprop persist.sys.carbon.power_mode "$CURRENT" 2>/dev/null
         /system/bin/carbon_power_engine "$CURRENT"
 
         # 6. Ensure system AI SmartSuggestions is never overridden by generic store updates

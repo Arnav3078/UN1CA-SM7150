@@ -47,3 +47,7 @@ SMALI_PATCH "system" "system/framework/services.jar" \
 SMALI_PATCH "system" "system/framework/services.jar" \
     "smali/com/android/server/SecRescueParty.smali" "null" \
     'secRescuePartyRegisterHealthObserver(Landroid/content/Context;)V'
+
+# Restore LockPatternUtils.getLockoutAttemptDeadline(I)J for BiometricSetting
+APPLY_PATCH "system" "system/framework/framework.jar" \
+    "$MODPATH/framework.jar/0001-Restore-LockPatternUtils-getLockoutAttemptDeadline.patch"

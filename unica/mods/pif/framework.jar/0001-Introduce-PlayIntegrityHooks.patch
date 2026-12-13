@@ -660,12 +660,25 @@ index 00000000..52e34332
 +.end method
 +
 +.method private static blacklist shouldBlockKeyAttestation()Z
-+    .locals 1
++    .locals 2
 +
 +    invoke-static {}, Lio/mesalabs/unica/KeyProviderManager;->isKeyboxAvailable()Z
 +
 +    move-result v0
 +
++    if-nez v0, :cond_0
++
++    const-string v0, "persist.sys.unica.block_attestation"
++
++    const/4 v1, 0x0
++
++    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v0
++
++    xor-int/lit8 v0, v0, 0x1
++
++    :cond_0
 +    return v0
 +.end method
 +

@@ -28,7 +28,7 @@ DOWNLOAD_KERNEL()
         fi
     fi
     if [ -z "$KERNEL_URL" ]; then
-        KERNEL_URL="https://github.com/kurtnettle/android_kernel_samsung_sm7150/releases/download/20261209-153642/LostPrime-m51-ksu_20261209-153642.zip"
+        KERNEL_URL="https://github.com/kurtnettle/android_kernel_samsung_sm7150/releases/download/20261212-070916/LostPrime-m51-ksu_20261212-070916.zip"
     fi
 
     DOWNLOAD_FILE "$KERNEL_URL" "$KERNEL_ZIP"

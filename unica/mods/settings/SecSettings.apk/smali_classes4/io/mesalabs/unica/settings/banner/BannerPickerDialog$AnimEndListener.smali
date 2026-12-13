@@ -42,5 +42,9 @@
 
     invoke-virtual {p1}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->superDismiss()V
 
+    iget-object p1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog$AnimEndListener;->mDialog:Lio/mesalabs/unica/settings/banner/BannerPickerDialog;
+
+    invoke-virtual {p1}, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->maybePromptTheme()V
+
     return-void
 .end method
