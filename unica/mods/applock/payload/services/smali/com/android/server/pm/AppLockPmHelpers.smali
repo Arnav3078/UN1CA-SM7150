@@ -2,6 +2,10 @@
 .super Ljava/lang/Object;
 
 
+# static fields
+.field private static sPendingReadAppLockEnabled:Z
+
+
 # direct methods
 .method public static onPmsMainAppLock(Lcom/android/server/pm/PackageManagerService;)V
     .locals 12
@@ -327,4 +331,41 @@
 
     :cond_1
     return v0
+.end method
+
+.method public static setPendingReadAppLockEnabled(Z)V
+    .locals 0
+
+    sput-boolean p0, Lcom/android/server/pm/AppLockPmHelpers;->sPendingReadAppLockEnabled:Z
+
+    return-void
+.end method
+
+.method public static applyPendingReadAppLockEnabled(Lcom/android/server/pm/PackageSetting;I)V
+    .locals 2
+
+    sget-boolean v0, Lcom/android/server/pm/AppLockPmHelpers;->sPendingReadAppLockEnabled:Z
+
+    const/4 v1, 0x0
+
+    sput-boolean v1, Lcom/android/server/pm/AppLockPmHelpers;->sPendingReadAppLockEnabled:Z
+
+    if-eqz v0, :cond_0
+
+    if-eqz p0, :cond_0
+
+    invoke-virtual {p0, p1}, Lcom/android/server/pm/PackageSetting;->modifyUserState(I)Lcom/android/server/pm/pkg/PackageUserStateImpl;
+
+    move-result-object p0
+
+    if-eqz p0, :cond_0
+
+    const/16 p1, 0x40
+
+    const/4 v0, 0x1
+
+    invoke-virtual {p0, p1, v0}, Lcom/android/server/pm/pkg/PackageUserStateImpl;->setBoolean$1(IZ)V
+
+    :cond_0
+    return-void
 .end method
