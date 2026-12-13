@@ -965,13 +965,20 @@ def patch_sem_has_feature(fp_dir: str) -> None:
     print(f"[+] Patched FingerprintService$1.semHasFeature (matches={n})")
 
 
-def patch_response_handler_gesture(fp_dir: str) -> None:
-    target = os.path.join(fp_dir, "aidl", "SemFpAidlResponseHandler$$ExternalSyntheticLambda8.smali")
-    if not os.path.exists(target):
-        print(f"[-] {target} not found")
+def patch_response_handler_gesture(services_dir: str) -> None:
+    targets = []
+    for d in sorted(os.listdir(services_dir)):
+        if d.startswith("smali"):
+            aidl_dir = os.path.join(
+                services_dir, d, "com", "android", "server", "biometrics", "sensors", "fingerprint", "aidl"
+            )
+            if os.path.isdir(aidl_dir):
+                for fn in sorted(os.listdir(aidl_dir)):
+                    if fn.startswith("SemFpAidlResponseHandler$$ExternalSyntheticLambda") and fn.endswith(".smali"):
+                        targets.append(os.path.join(aidl_dir, fn))
+    if not targets:
+        print("[-] SemFpAidlResponseHandler$$ExternalSyntheticLambda*.smali not found")
         return
-    with open(target, "r", encoding="utf-8") as f:
-        code = f.read()
 
     old_block_pat = (
         r"(:cond_5a\s+)"
@@ -1005,10 +1012,22 @@ def patch_response_handler_gesture(fp_dir: str) -> None:
         "    invoke-interface {v2, p0}, Lcom/android/server/biometrics/sensors/fingerprint/SemFpEventListener;->onGestureEvent(I)V\n\n"
         "    goto :goto_64"
     )
-    new_code, n = re.subn(old_block_pat, lambda _m: replacement, code, count=1)
-    with open(target, "w", encoding="utf-8", newline="\n") as f:
-        f.write(new_code)
-    print(f"[+] Patched SemFpAidlResponseHandler$$ExternalSyntheticLambda8 onGestureEvent (matches={n})")
+
+    for target in targets:
+        with open(target, "r", encoding="utf-8") as f:
+            code = f.read()
+        if "SemFpEventListener;->onGestureEvent(I)V" in code:
+            print(f"[=] {os.path.basename(target)} already dispatches onGestureEvent")
+            return
+        if "0x4e21" in code and "SemFpEventListener" in code:
+            new_code, n = re.subn(old_block_pat, lambda _m: replacement, code, count=1)
+            if n > 0:
+                with open(target, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(new_code)
+                print(f"[+] Patched {os.path.basename(target)} onGestureEvent (matches={n})")
+                return
+            print(f"[-] Regex did not match in {os.path.basename(target)}")
+    print("[-] No SemFpAidlResponseHandler lambda matched for onGestureEvent")
 
 
 def write_gesture_manager_classes(fp_dir: str) -> None:
@@ -1153,7 +1172,7 @@ def main() -> None:
         print("[-] Fingerprint smali directory not found")
         return
     patch_sem_has_feature(fp_dir)
-    patch_response_handler_gesture(fp_dir)
+    patch_response_handler_gesture(services_dir)
     write_gesture_manager_classes(fp_dir)
     patch_ext_impl(fp_dir)
     patch_boot_init(fp_dir)

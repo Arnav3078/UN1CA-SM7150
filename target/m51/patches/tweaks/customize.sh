@@ -321,12 +321,6 @@ EOF
 SET_METADATA "system" "system/etc/init/nfc_persist.rc" "0" "0" "0644" "u:object_r:system_file:s0"
 LOG_STEP_OUT
 
-LOG_STEP_IN "- Removing Bixby Wakeup to eliminate crashes and battery drain"
-DELETE_FROM_WORK_DIR "system" "system/app/BixbyWakeup" || true
-DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.bixby.wakeup.xml" || true
-DELETE_FROM_WORK_DIR "system" "system/etc/sysconfig/preinstalled-packages-com.samsung.android.bixby.wakeup.xml" || true
-LOG_STEP_OUT
-
 LOG_STEP_IN "- Enabling Now Brief and Personal Data Engine in floating_feature.xml"
 for ff in "$WORK_DIR/system/system/etc/floating_feature.xml" "$WORK_DIR/vendor/etc/floating_feature.xml"; do
     if [ -f "$ff" ]; then

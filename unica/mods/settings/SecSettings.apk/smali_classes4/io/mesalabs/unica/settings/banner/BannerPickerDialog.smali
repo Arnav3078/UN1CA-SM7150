@@ -2234,21 +2234,8 @@
 .end method
 
 .method maybePromptTheme()V
-    .locals 2
+    .locals 0
 
-    iget v0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAppliedIndex:I
-
-    if-ltz v0, :cond_0
-
-    const/4 v1, -0x1
-
-    iput v1, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mAppliedIndex:I
-
-    iget-object p0, p0, Lio/mesalabs/unica/settings/banner/BannerPickerDialog;->mContext:Landroid/content/Context;
-
-    invoke-static {p0, v0}, Lio/mesalabs/unica/settings/banner/BannerThemeDialog;->showPrompt(Landroid/content/Context;I)V
-
-    :cond_0
     return-void
 .end method
 
