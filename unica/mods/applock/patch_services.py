@@ -637,30 +637,20 @@ def patch_pm(srv_dir):
     # 5c. Settings.readPackageRestrictionsLPr (restore app-lock-enabled attribute on boot)
     p, txt = read_smali(srv_dir, "com/android/server/pm/Settings.smali")
     if "->setPendingReadAppLockEnabled(Z)V" not in txt:
-        txt = replace_once(
-            txt,
-            '    const-string/jumbo v4, "app-lock-enabled"\n'
-            '    :try_end_1fb\n'
-            '    .catch Ljava/lang/Exception; {:try_start_1f8 .. :try_end_1fb} :catch_41e\n'
-            '    .catchall {:try_start_1f8 .. :try_end_1fb} :catchall_125\n\n'
-            '    move/from16 v29, v8\n\n'
-            '    const/4 v8, 0x0\n\n'
-            '    :try_start_1fe\n'
-            '    invoke-interface {v0, v6, v4, v8}, Lcom/android/modules/utils/TypedXmlPullParser;->getAttributeBoolean(Ljava/lang/String;Ljava/lang/String;Z)Z\n\n'
-            '    const-string/jumbo v4, "blockUninstall"',
-            '    const-string/jumbo v4, "app-lock-enabled"\n'
-            '    :try_end_1fb\n'
-            '    .catch Ljava/lang/Exception; {:try_start_1f8 .. :try_end_1fb} :catch_41e\n'
-            '    .catchall {:try_start_1f8 .. :try_end_1fb} :catchall_125\n\n'
-            '    move/from16 v29, v8\n\n'
-            '    const/4 v8, 0x0\n\n'
-            '    :try_start_1fe\n'
-            '    invoke-interface {v0, v6, v4, v8}, Lcom/android/modules/utils/TypedXmlPullParser;->getAttributeBoolean(Ljava/lang/String;Ljava/lang/String;Z)Z\n\n'
-            '    move-result v4\n\n'
-            '    invoke-static {v4}, Lcom/android/server/pm/AppLockPmHelpers;->setPendingReadAppLockEnabled(Z)V\n\n'
-            '    const-string/jumbo v4, "blockUninstall"',
-            "Settings.readPackageRestrictionsLPr capture app-lock-enabled",
+        pat1 = (
+            r'(const-string/jumbo v4, "app-lock-enabled".*?'
+            r'invoke-interface \{v0, v6, v4, v8\}, Lcom/android/modules/utils/TypedXmlPullParser;->getAttributeBoolean\(Ljava/lang/String;Ljava/lang/String;Z\)Z\s+)'
+            r'(const-string/jumbo v4, "blockUninstall")'
         )
+        txt, n1 = re.subn(
+            pat1,
+            r'\1move-result v4\n\n    invoke-static {v4}, Lcom/android/server/pm/AppLockPmHelpers;->setPendingReadAppLockEnabled(Z)V\n\n    \2',
+            txt,
+            count=1,
+            flags=re.DOTALL,
+        )
+        if n1 != 1:
+            raise RuntimeError(f"[Settings.readPackageRestrictionsLPr capture app-lock-enabled] expected 1 match, got {n1}")
         txt = replace_once(
             txt,
             "    invoke-virtual/range {v2 .. v33}, Lcom/android/server/pm/PackageSetting;->setUserState(IJJJJIZZZZILandroid/util/ArrayMap;ZZLjava/lang/String;Landroid/util/ArraySet;Landroid/util/ArraySet;IILjava/lang/String;Ljava/lang/String;JILcom/android/server/pm/pkg/ArchiveState;II)V",
