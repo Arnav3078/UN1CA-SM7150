@@ -653,9 +653,11 @@ def patch_pm(srv_dir):
             raise RuntimeError(f"[Settings.readPackageRestrictionsLPr capture app-lock-enabled] expected 1 match, got {n1}")
         txt = replace_once(
             txt,
-            "    invoke-virtual/range {v2 .. v33}, Lcom/android/server/pm/PackageSetting;->setUserState(IJJJJIZZZZILandroid/util/ArrayMap;ZZLjava/lang/String;Landroid/util/ArraySet;Landroid/util/ArraySet;IILjava/lang/String;Ljava/lang/String;JILcom/android/server/pm/pkg/ArchiveState;II)V",
             "    invoke-virtual/range {v2 .. v33}, Lcom/android/server/pm/PackageSetting;->setUserState(IJJJJIZZZZILandroid/util/ArrayMap;ZZLjava/lang/String;Landroid/util/ArraySet;Landroid/util/ArraySet;IILjava/lang/String;Ljava/lang/String;JILcom/android/server/pm/pkg/ArchiveState;II)V\n\n"
-            "    invoke-static {v2, v3}, Lcom/android/server/pm/AppLockPmHelpers;->applyPendingReadAppLockEnabled(Lcom/android/server/pm/PackageSetting;I)V",
+            "    iget-object v2, v1, Lcom/android/server/pm/Settings;->mDomainVerificationManager:Lcom/android/server/pm/verify/domain/DomainVerificationManagerInternal;",
+            "    invoke-virtual/range {v2 .. v33}, Lcom/android/server/pm/PackageSetting;->setUserState(IJJJJIZZZZILandroid/util/ArrayMap;ZZLjava/lang/String;Landroid/util/ArraySet;Landroid/util/ArraySet;IILjava/lang/String;Ljava/lang/String;JILcom/android/server/pm/pkg/ArchiveState;II)V\n\n"
+            "    invoke-static {v2, v3}, Lcom/android/server/pm/AppLockPmHelpers;->applyPendingReadAppLockEnabled(Lcom/android/server/pm/PackageSetting;I)V\n\n"
+            "    iget-object v2, v1, Lcom/android/server/pm/Settings;->mDomainVerificationManager:Lcom/android/server/pm/verify/domain/DomainVerificationManagerInternal;",
             "Settings.readPackageRestrictionsLPr apply app-lock-enabled",
         )
         write_smali(p, txt)
