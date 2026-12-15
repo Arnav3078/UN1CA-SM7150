@@ -459,3 +459,19 @@ SMALI_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
     "sput-boolean v3, Lcom/android/systemui/LsRune;->SECURITY_FINGERPRINT_IN_DISPLAY:Z" \
     "    sput-boolean v2, Lcom/android/systemui/LsRune;->SECURITY_FINGERPRINT_IN_DISPLAY:Z"
 LOG_STEP_OUT
+
+LOG_STEP_IN "- Enabling LTE Carrier Aggregation (4G+) props"
+SET_PROP "vendor" "persist.vendor.radio.ca_enable" "1"
+SET_PROP "vendor" "persist.vendor.radio.data_ltd_sys_ind" "1"
+SET_PROP "vendor" "persist.vendor.radio.force_on_dc" "true"
+SET_PROP "system" "persist.radio.lte_ca_enable" "1"
+LOG_STEP_OUT
+
+LOG_STEP_IN "- Disabling auto-enable of Wireless Debugging on boot"
+cat << 'EOF' > "$WORK_DIR/system/system/etc/init/disable_adb_wifi.rc"
+on property:sys.boot_completed=1
+    setprop persist.adb.tls_server.enable 0
+    exec_background - system system -- /system/bin/settings put global adb_wifi_enabled 0
+EOF
+SET_METADATA "system" "system/etc/init/disable_adb_wifi.rc" "0" "0" "0644" "u:object_r:system_file:s0"
+LOG_STEP_OUT

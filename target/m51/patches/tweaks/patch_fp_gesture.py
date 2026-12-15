@@ -981,37 +981,51 @@ def patch_response_handler_gesture(services_dir: str) -> None:
         return
 
     old_block_pat = (
-        r"(:cond_5a\s+)"
+        r"(?P<cond>:cond_[0-9a-f]+(?:\s+\.line \d+)?\s+)"
         r"iget-object p0, v0, Lcom/android/server/biometrics/sensors/fingerprint/aidl/SemFpAidlResponseHandler;->mHalCallbackEx:Lcom/android/server/biometrics/sensors/fingerprint/SemFpCallbackDispatcher;\s+"
+        r"(?:\.line \d+\s+)?"
         r"iget-object p0, p0, Lcom/android/server/biometrics/sensors/fingerprint/SemFpCallbackDispatcher;->mEventListeners:Ljava/util/List;\s+"
+        r"(?:\.line \d+\s+)?"
         r"check-cast p0, Ljava/util/ArrayList;\s+"
+        r"(?:\.line \d+\s+)?"
         r"invoke-virtual \{p0\}, Ljava/util/ArrayList;->size\(\)I\s+"
+        r"(?:\.line \d+\s+)?"
         r"move-result v0\s+"
-        r"(:goto_64\s+)"
-        r"if-ge v3, v0, :cond_72\s+"
+        r"(?:\.line \d+\s+)?"
+        r"(?P<loop>:goto_[0-9a-f]+)(?:\s+\.line \d+)?\s+"
+        r"if-ge v3, v0, (?P<end>:cond_[0-9a-f]+)\s+"
+        r"(?:\.line \d+\s+)?"
         r"invoke-virtual \{p0, v3\}, Ljava/util/ArrayList;->get\(I\)Ljava/lang/Object;\s+"
+        r"(?:\.line \d+\s+)?"
         r"move-result-object v1\s+"
+        r"(?:\.line \d+\s+)?"
         r"add-int/lit8 v3, v3, 0x1\s+"
+        r"(?:\.line \d+\s+)?"
         r"check-cast v1, Lcom/android/server/biometrics/sensors/fingerprint/SemFpEventListener;\s+"
+        r"(?:\.line \d+\s+)?"
         r"invoke-virtual \{v1\}, Ljava/lang/Object;->getClass\(\)Ljava/lang/Class;\s+"
-        r"goto :goto_64"
+        r"(?:\.line \d+\s+)?"
+        r"goto (?P=loop)"
     )
-    replacement = (
-        ":cond_5a\n"
-        "    iget-object v0, v0, Lcom/android/server/biometrics/sensors/fingerprint/aidl/SemFpAidlResponseHandler;->mHalCallbackEx:Lcom/android/server/biometrics/sensors/fingerprint/SemFpCallbackDispatcher;\n\n"
-        "    iget-object v0, v0, Lcom/android/server/biometrics/sensors/fingerprint/SemFpCallbackDispatcher;->mEventListeners:Ljava/util/List;\n\n"
-        "    check-cast v0, Ljava/util/ArrayList;\n\n"
-        "    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I\n\n"
-        "    move-result v1\n\n"
-        "    :goto_64\n"
-        "    if-ge v3, v1, :cond_72\n\n"
-        "    invoke-virtual {v0, v3}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;\n\n"
-        "    move-result-object v2\n\n"
-        "    add-int/lit8 v3, v3, 0x1\n\n"
-        "    check-cast v2, Lcom/android/server/biometrics/sensors/fingerprint/SemFpEventListener;\n\n"
-        "    invoke-interface {v2, p0}, Lcom/android/server/biometrics/sensors/fingerprint/SemFpEventListener;->onGestureEvent(I)V\n\n"
-        "    goto :goto_64"
-    )
+
+    def _repl(m: re.Match) -> str:
+        loop_lbl = m.group("loop").splitlines()[0].strip()
+        return (
+            f"{m.group('cond')}"
+            "iget-object v0, v0, Lcom/android/server/biometrics/sensors/fingerprint/aidl/SemFpAidlResponseHandler;->mHalCallbackEx:Lcom/android/server/biometrics/sensors/fingerprint/SemFpCallbackDispatcher;\n\n"
+            "    iget-object v0, v0, Lcom/android/server/biometrics/sensors/fingerprint/SemFpCallbackDispatcher;->mEventListeners:Ljava/util/List;\n\n"
+            "    check-cast v0, Ljava/util/ArrayList;\n\n"
+            "    invoke-virtual {v0}, Ljava/util/ArrayList;->size()I\n\n"
+            "    move-result v1\n\n"
+            f"    {loop_lbl}\n"
+            f"    if-ge v3, v1, {m.group('end')}\n\n"
+            "    invoke-virtual {v0, v3}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;\n\n"
+            "    move-result-object v2\n\n"
+            "    add-int/lit8 v3, v3, 0x1\n\n"
+            "    check-cast v2, Lcom/android/server/biometrics/sensors/fingerprint/SemFpEventListener;\n\n"
+            "    invoke-interface {v2, p0}, Lcom/android/server/biometrics/sensors/fingerprint/SemFpEventListener;->onGestureEvent(I)V\n\n"
+            f"    goto {loop_lbl}"
+        )
 
     for target in targets:
         with open(target, "r", encoding="utf-8") as f:
@@ -1020,7 +1034,7 @@ def patch_response_handler_gesture(services_dir: str) -> None:
             print(f"[=] {os.path.basename(target)} already dispatches onGestureEvent")
             return
         if "0x4e21" in code and "SemFpEventListener" in code:
-            new_code, n = re.subn(old_block_pat, lambda _m: replacement, code, count=1)
+            new_code, n = re.subn(old_block_pat, _repl, code, count=1)
             if n > 0:
                 with open(target, "w", encoding="utf-8", newline="\n") as f:
                     f.write(new_code)
