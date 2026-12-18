@@ -180,7 +180,7 @@
 
     new-instance v3, Ljava/lang/StringBuilder;
 
-    const-string v4, "https://content-flashstation-pa.googleapis.com/v1/builds?product=cubs_beta&key="
+    const-string v4, "https://content-flashstation-pa.googleapis.com/v1/builds?product=bluejay_beta&key="
 
     invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -384,7 +384,7 @@
 
     const-string v5, "MODEL"
 
-    const-string v6, "Pixel 11"
+    const-string v6, "Pixel 6a"
 
     invoke-virtual {v3, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
@@ -396,19 +396,19 @@
 
     const-string v5, "PRODUCT"
 
-    const-string v6, "cubs_beta"
+    const-string v6, "bluejay_beta"
 
     invoke-virtual {v3, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
     const-string v5, "DEVICE"
 
-    const-string v6, "cubs"
+    const-string v6, "bluejay"
 
     invoke-virtual {v3, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
     const-string v5, "RELEASE"
 
-    const-string v6, "17"
+    const-string v6, "CANARY"
 
     invoke-virtual {v3, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
@@ -422,7 +422,7 @@
 
     new-instance v5, Ljava/lang/StringBuilder;
 
-    const-string v6, "google/cubs_beta/cubs:17/"
+    const-string v6, "google/bluejay_beta/bluejay:CANARY/"
 
     invoke-direct {v5, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 

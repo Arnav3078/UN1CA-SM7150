@@ -45,19 +45,19 @@ for fname, fields in targets.items():
         f.write(text)
 PYEOF
 
-# Pre-bake fresh Pixel 11 Beta PIF (cubs_beta 2026-11-05) & enable Banking Shield / Auto-Update by default
+# Pre-bake fresh Pixel 6a Canary PIF (bluejay_beta 2026-12-05) & enable Banking Shield / Auto-Update by default
 SET_PROP "system" "persist.sys.unica.pif" "true"
 SET_PROP "system" "persist.sys.unica.banking_shield" "true"
 SET_PROP "system" "persist.sys.unica.spoof_auto" "true"
-SET_PROP "system" "persist.sys.pif.version" "20261216"
-SET_PROP "system" "persist.sys.pif.fingerprint" "google/cubs_beta/cubs:17/DP11.261109.008.A1/17161117:user/release-keys"
-SET_PROP "system" "persist.sys.pif.product" "cubs_beta"
-SET_PROP "system" "persist.sys.pif.device" "cubs"
+SET_PROP "system" "persist.sys.pif.version" "20261205"
+SET_PROP "system" "persist.sys.pif.fingerprint" "google/bluejay_beta/bluejay:CANARY/ZP11.261120.006/17159518:user/release-keys"
+SET_PROP "system" "persist.sys.pif.product" "bluejay_beta"
+SET_PROP "system" "persist.sys.pif.device" "bluejay"
 SET_PROP "system" "persist.sys.pif.manufacturer" "Google"
 SET_PROP "system" "persist.sys.pif.brand" "google"
-SET_PROP "system" "persist.sys.pif.model" "Pixel 11"
-SET_PROP "system" "persist.sys.pif.release" "17"
-SET_PROP "system" "persist.sys.pif.incremental" "17161117"
-SET_PROP "system" "persist.sys.pif.id" "DP11.261109.008.A1"
-SET_PROP "system" "persist.sys.pif.security_patch" "2026-11-05"
-SET_PROP "system" "persist.sys.pif.first_api_level" "33"
+SET_PROP "system" "persist.sys.pif.model" "Pixel 6a"
+SET_PROP "system" "persist.sys.pif.release" "CANARY"
+SET_PROP "system" "persist.sys.pif.incremental" "17159518"
+SET_PROP "system" "persist.sys.pif.id" "ZP11.261120.006"
+SET_PROP "system" "persist.sys.pif.security_patch" "2026-12-05"
+SET_PROP "system" "persist.sys.pif.first_api_level" "32"
