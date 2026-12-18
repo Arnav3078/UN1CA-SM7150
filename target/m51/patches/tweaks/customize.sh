@@ -294,6 +294,19 @@ SET_PROP "vendor" "ro.surface_flinger.max_frame_buffer_acquired_buffers" "3"
 SET_PROP "vendor" "ro.surface_flinger.has_HDR_display" "false"
 SET_PROP "vendor" "sys.sysctl.swappiness" "100"
 
+LOG_STEP_IN "- Disabling HDR brightness boost and HDR display capabilities in services.jar"
+SMALI_PATCH "system" "system/framework/services.jar" \
+    "smali/com/android/server/display/brightness/clamper/HdrBrightnessModifier.smali" "replace" \
+    "apply(Landroid/hardware/display/DisplayManagerInternal\$DisplayPowerRequest;Lcom/android/server/display/DisplayBrightnessState\$Builder;)V" \
+    "iget-object p1, p0, Lcom/android/server/display/brightness/clamper/HdrBrightnessModifier;->mHdrBrightnessData:Lcom/android/server/display/config/HdrBrightnessData;" \
+    "    return-void\n\n    iget-object p1, p0, Lcom/android/server/display/brightness/clamper/HdrBrightnessModifier;->mHdrBrightnessData:Lcom/android/server/display/config/HdrBrightnessData;"
+SMALI_PATCH "system" "system/framework/services.jar" \
+    "smali/com/android/server/display/LocalDisplayAdapter\$LocalDisplayDevice.smali" "replace" \
+    "getDisplayDeviceInfoLocked()Lcom/android/server/display/DisplayDeviceInfo;" \
+    "iget-object v3, v0, Lcom/android/server/display/LocalDisplayAdapter\$LocalDisplayDevice;->mHdrCapabilities:Landroid/view/Display\$HdrCapabilities;" \
+    "    new-instance v3, Landroid/view/Display\$HdrCapabilities;\n\n    invoke-direct {v3}, Landroid/view/Display\$HdrCapabilities;-><init>()V"
+LOG_STEP_OUT
+
 if [ -f "$SRC_DIR/target/m51/camera/camera-feature.xml" ]; then
     cp -f "$SRC_DIR/target/m51/camera/camera-feature.xml" "$WORK_DIR/system/system/cameradata/camera-feature.xml"
 fi
