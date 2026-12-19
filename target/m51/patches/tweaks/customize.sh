@@ -490,3 +490,15 @@ on property:sys.boot_completed=1
 EOF
 SET_METADATA "system" "system/etc/init/disable_adb_wifi.rc" "0" "0" "0644" "u:object_r:system_file:s0"
 LOG_STEP_OUT
+
+LOG_STEP_IN "- Enabling Wireless DeX & Desktop Mode defaults"
+SET_PROP "system" "persist.sys.wfd.virtual" "1"
+SET_PROP "vendor" "persist.sys.wfd.virtual" "1"
+cat << 'EOF' > "$WORK_DIR/system/system/etc/init/enable_wireless_dex.rc"
+on property:sys.boot_completed=1
+    exec_background - system system -- /system/bin/settings put global force_desktop_mode_on_external_displays 1
+    exec_background - system system -- /system/bin/settings put global enable_freeform_support 1
+    exec_background - system system -- /system/bin/settings put global enable_non_resizable_multi_window 1
+EOF
+SET_METADATA "system" "system/etc/init/enable_wireless_dex.rc" "0" "0" "0644" "u:object_r:system_file:s0"
+LOG_STEP_OUT
