@@ -141,7 +141,7 @@ jobs:
       - name: Download stock firmwares
         uses: nick-fields/retry@v3
         with:
-          timeout_minutes: 60
+          timeout_minutes: 120
           max_attempts: 3
           retry_on: error
           command: ./scripts/download_fw.sh
