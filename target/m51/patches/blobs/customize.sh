@@ -108,3 +108,15 @@ DELETE_FROM_WORK_DIR "system" "system/lib64/libstagefright_hdcp.so"
 DELETE_FROM_WORK_DIR "system" "system/lib64/vendor.samsung.hardware.security.hdcp.wifidisplay-V2-ndk.so"
 DELETE_FROM_WORK_DIR "system" "system/lib64/wfd_log.so"
 LOG_STEP_OUT
+
+LOG_STEP_IN "- Adding 32-bit AudioTrack ABI shim for r9qxxx remotedisplay on Android 17"
+if [ -f "$MODPATH/system/lib/libremotedisplay_shim.so" ]; then
+    cp -f "$MODPATH/system/lib/libremotedisplay_shim.so" "$WORK_DIR/system/system/lib/libremotedisplay_shim.so"
+    SET_METADATA "system" "system/lib/libremotedisplay_shim.so" 0 0 644 "u:object_r:system_lib_file:s0"
+fi
+if [ -f "$WORK_DIR/system/system/etc/init/remotedisplay.rc" ] && \
+        ! grep -q "libremotedisplay_shim.so" "$WORK_DIR/system/system/etc/init/remotedisplay.rc"; then
+    sed -i '/^service remotedisplay /a \    setenv LD_PRELOAD /system/lib/libremotedisplay_shim.so' \
+        "$WORK_DIR/system/system/etc/init/remotedisplay.rc"
+fi
+LOG_STEP_OUT

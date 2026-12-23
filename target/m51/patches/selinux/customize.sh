@@ -133,3 +133,15 @@ if [ -f "$WORK_DIR/system/system/etc/selinux/plat_file_contexts" ]; then
     fi
 fi
 LOG_STEP_OUT
+
+LOG_STEP_IN "- Mapping Android 17 API 36 app domains into vendor 30.0 SELinux compatibility"
+for MAPPING_FILE in \
+    "$WORK_DIR/system/system/etc/selinux/mapping/30.0.cil" \
+    "$WORK_DIR/system/system/etc/selinux/mapping/${VER:-30.0}.cil"; do
+    if [ -f "$MAPPING_FILE" ]; then
+        sed -i 's/^(typeattributeset platform_app_30_0 (platform_app))$/(typeattributeset platform_app_30_0 (platform_app platform_app_36))/' "$MAPPING_FILE"
+        sed -i 's/^(typeattributeset priv_app_30_0 (priv_app))$/(typeattributeset priv_app_30_0 (priv_app priv_app_36))/' "$MAPPING_FILE"
+        sed -i 's/^(typeattributeset untrusted_app_30_0 (untrusted_app))$/(typeattributeset untrusted_app_30_0 (untrusted_app untrusted_app_32 untrusted_app_34))/' "$MAPPING_FILE"
+    fi
+done
+LOG_STEP_OUT
