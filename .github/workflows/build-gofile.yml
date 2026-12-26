@@ -73,7 +73,7 @@ jobs:
           DEBIAN_FRONTEND=noninteractive sudo apt install -yq \
             apksigner attr ccache clang ffmpeg gh libbrotli-dev libbz2-dev \
             libgtest-dev libprotobuf-dev libunwind-dev libpcre2-dev \
-            libzstd-dev lld protobuf-compiler webp jq curl python3 zip
+            libzstd-dev lld patchelf protobuf-compiler webp jq curl python3 zip
           sudo curl -fsSL -o /usr/local/share/baksmali.jar https://bitbucket.org/JesusFreke/smali/downloads/baksmali-2.5.2.jar
           sudo curl -fsSL -o /usr/local/share/smali.jar https://bitbucket.org/JesusFreke/smali/downloads/smali-2.5.2.jar
           printf '#!/bin/sh\nexec java -jar /usr/local/share/baksmali.jar "$@"\n' | sudo tee /usr/local/bin/baksmali > /dev/null

@@ -501,6 +501,26 @@ on property:sys.boot_completed=1
     exec_background - system system -- /system/bin/settings put global enable_non_resizable_multi_window 1
 EOF
 SET_METADATA "system" "system/etc/init/enable_wireless_dex.rc" "0" "0" "0644" "u:object_r:system_file:s0"
+python3 "$MODPATH/patch_dex_tile.py" \
+    "$WORK_DIR/system/system/priv-app/TouchWizHome_2017/TouchWizHome_2017.apk" \
+    "$SRC_DIR/security"
+LOG_STEP_OUT
+
+LOG_STEP_IN "- Patching Gallery Private Album to use KeepStorage100Impl (/data/sec/gallery/secured)"
+python3 "$MODPATH/patch_gallery_private.py" \
+    "$WORK_DIR/system/system/priv-app/SamsungGallery2018/SamsungGallery2018.apk" \
+    "$SRC_DIR/security"
+LOG_STEP_OUT
+
+LOG_STEP_IN "- Disabling non-functional Now Nudge components (keeping MDEReceiver for Now Brief)"
+cat << 'EOF' > "$WORK_DIR/system/system/etc/init/disable_nownudge.rc"
+on property:sys.boot_completed=1
+    exec_background - system system -- /system/bin/pm disable com.sec.android.app.launcher/com.sec.android.app.launcher.nownudge.service.AmbientNudgeRendererService
+    exec_background - system system -- /system/bin/pm disable com.sec.android.app.launcher/com.sec.android.app.launcher.nownudge.ui.feedback.FeedbackActivity
+    exec_background - system system -- /system/bin/pm disable com.sec.android.app.launcher/com.sec.android.app.launcher.nownudge.receiver.SmartReplyBroadcastReceiver
+    exec_background - system system -- /system/bin/pm disable com.samsung.android.smartsuggestions/com.samsung.android.smartsuggestions.feature.routinesuggestion.presenter.RoutineNudgeRegisterService
+EOF
+SET_METADATA "system" "system/etc/init/disable_nownudge.rc" "0" "0" "0644" "u:object_r:system_file:s0"
 LOG_STEP_OUT
 
 LOG_STEP_IN "- Decompressing compressed APEX modules in /system/apex for clean-flash boot stability"

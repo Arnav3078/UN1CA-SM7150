@@ -114,9 +114,18 @@ if [ -f "$MODPATH/system/lib/libremotedisplay_shim.so" ]; then
     cp -f "$MODPATH/system/lib/libremotedisplay_shim.so" "$WORK_DIR/system/system/lib/libremotedisplay_shim.so"
     SET_METADATA "system" "system/lib/libremotedisplay_shim.so" 0 0 644 "u:object_r:system_lib_file:s0"
 fi
-if [ -f "$WORK_DIR/system/system/etc/init/remotedisplay.rc" ] && \
-        ! grep -q "libremotedisplay_shim.so" "$WORK_DIR/system/system/etc/init/remotedisplay.rc"; then
-    sed -i '/^service remotedisplay /a \    setenv LD_PRELOAD /system/lib/libremotedisplay_shim.so' \
-        "$WORK_DIR/system/system/etc/init/remotedisplay.rc"
+# Use DT_NEEDED instead of LD_PRELOAD because init transitions remotedisplay to
+# u:r:remotedisplay:s0 (AT_SECURE=1), causing Bionic linker to strip LD_PRELOAD.
+if [ -f "$WORK_DIR/system/system/etc/init/remotedisplay.rc" ]; then
+    sed -i '/LD_PRELOAD.*libremotedisplay_shim\.so/d' "$WORK_DIR/system/system/etc/init/remotedisplay.rc"
+fi
+if [ -f "$WORK_DIR/system/system/lib/libremotedisplay_wfd.so" ]; then
+    if ! readelf -d "$WORK_DIR/system/system/lib/libremotedisplay_wfd.so" | grep -q "libremotedisplay_shim.so"; then
+        if ! command -v patchelf >/dev/null 2>&1; then
+            LOGE "patchelf is required to add DT_NEEDED libremotedisplay_shim.so to libremotedisplay_wfd.so"
+            exit 1
+        fi
+        patchelf --add-needed libremotedisplay_shim.so "$WORK_DIR/system/system/lib/libremotedisplay_wfd.so"
+    fi
 fi
 LOG_STEP_OUT
