@@ -502,3 +502,82 @@ on property:sys.boot_completed=1
 EOF
 SET_METADATA "system" "system/etc/init/enable_wireless_dex.rc" "0" "0" "0644" "u:object_r:system_file:s0"
 LOG_STEP_OUT
+
+LOG_STEP_IN "- Decompressing compressed APEX modules in /system/apex for clean-flash boot stability"
+python3 - << 'PYEOF'
+import os, zipfile
+
+work_dir = os.environ.get("WORK_DIR", "")
+apex_dir = os.path.join(work_dir, "system", "system", "apex")
+fs_cfg = os.path.join(work_dir, "configs", "fs_config-system")
+fc_cfg = os.path.join(work_dir, "configs", "file_context-system")
+
+if os.path.isdir(apex_dir):
+    total_before = 0
+    total_after = 0
+    count = 0
+    decompressed = []
+    for name in sorted(os.listdir(apex_dir)):
+        if name.endswith("_compressed.apex"):
+            new_name = name[:-len("_compressed.apex")] + ".apex"
+        elif name.endswith(".capex"):
+            new_name = name[:-len(".capex")] + ".apex"
+        else:
+            continue
+
+        src = os.path.join(apex_dir, name)
+        dst = os.path.join(apex_dir, new_name)
+        if not zipfile.is_zipfile(src):
+            print(f"Skipping non-zip compressed apex: {name}")
+            continue
+
+        with zipfile.ZipFile(src, "r") as z:
+            if "original_apex" not in z.namelist():
+                print(f"Skipping (no original_apex entry): {name}")
+                continue
+            orig_size = os.path.getsize(src)
+            with z.open("original_apex") as src_f, open(dst, "wb") as dst_f:
+                while True:
+                    chunk = src_f.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    dst_f.write(chunk)
+            new_size = os.path.getsize(dst)
+
+        os.remove(src)
+        total_before += orig_size
+        total_after += new_size
+        count += 1
+        decompressed.append((name, new_name))
+        print(f"Decompressed {name} -> {new_name} ({orig_size // 1024}KB -> {new_size // 1024}KB)")
+
+    # Update fs_config-system and file_context-system
+    if decompressed:
+        old_entries = {f"system/apex/{old}" for old, _ in decompressed}
+        new_names = [new for _, new in decompressed]
+
+        if os.path.isfile(fs_cfg):
+            with open(fs_cfg, "r") as f:
+                lines = [l for l in f if l.split(" ", 1)[0] not in old_entries and l.split(" ", 1)[0] not in {f"system/apex/{n}" for n in new_names}]
+            for n in new_names:
+                lines.append(f"system/apex/{n} 0 0 644 capabilities=0x0\n")
+            with open(fs_cfg, "w") as f:
+                f.writelines(lines)
+
+        if os.path.isfile(fc_cfg):
+            old_fc = {f"/system/apex/{old}".replace(".", "\\.") for old, _ in decompressed}
+            new_fc = {f"/system/apex/{n}".replace(".", "\\.") for n in new_names}
+            with open(fc_cfg, "r") as f:
+                lines = [l for l in f if l.split(" ", 1)[0] not in old_fc and l.split(" ", 1)[0] not in new_fc]
+            for n in new_names:
+                esc = f"/system/apex/{n}".replace(".", "\\.")
+                lines.append(f"{esc} u:object_r:system_file:s0\n")
+            with open(fc_cfg, "w") as f:
+                f.writelines(lines)
+
+        print(f"Decompressed {count} APEXes ({total_before // (1024*1024)}MB -> {total_after // (1024*1024)}MB)")
+    else:
+        print("No compressed APEXes found.")
+PYEOF
+SET_PROP "system" "apexd.config.compressed_apex" "false"
+LOG_STEP_OUT
