@@ -1,19 +1,141 @@
 #
 # UN1CA Performance Profile Trigger Service
+# Uses init built-in write directly (u:r:init:s0) to avoid sec_system_init_shell SELinux denials.
 #
 
 on property:sys.boot_completed=1
-    start unica_gpu
-    exec_background -- /system/bin/sh /system/bin/carbon_power_engine boot
+    write /proc/sys/vm/swappiness 100
+    write /proc/sys/vm/watermark_scale_factor 150
+    write /proc/sys/vm/dirty_ratio 20
+    write /proc/sys/vm/dirty_background_ratio 5
 
 on property:persist.sys.carbon.power_mode=light
-    exec_background -- /system/bin/sh /system/bin/carbon_power_engine light
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 300000
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1248000
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 652800
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 1555200
+    write /sys/class/kgsl/kgsl-3d0/devfreq/min_freq 180000000
+    write /sys/class/kgsl/kgsl-3d0/max_gpuclk 355000000
+    write /sys/class/kgsl/kgsl-3d0/force_bus_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_rail_on 0
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost_enable 0
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/up_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/down_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/iowait_boost_enable 0
+    write /dev/stune/top-app/schedtune.boost 0
+    write /dev/stune/top-app/schedtune.prefer_idle 0
+    write /dev/stune/foreground/schedtune.boost 0
+    write /sys/block/sda/queue/scheduler deadline
+
+on property:sys.boot_completed=1 && property:persist.sys.carbon.power_mode=light
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 300000
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1248000
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 652800
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 1555200
+    write /sys/class/kgsl/kgsl-3d0/devfreq/min_freq 180000000
+    write /sys/class/kgsl/kgsl-3d0/max_gpuclk 355000000
+    write /sys/class/kgsl/kgsl-3d0/force_bus_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_rail_on 0
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost_enable 0
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/up_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/down_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/iowait_boost_enable 0
+    write /dev/stune/top-app/schedtune.boost 0
+    write /dev/stune/top-app/schedtune.prefer_idle 0
+    write /dev/stune/foreground/schedtune.boost 0
+    write /sys/block/sda/queue/scheduler deadline
 
 on property:persist.sys.carbon.power_mode=normal
-    exec_background -- /system/bin/sh /system/bin/carbon_power_engine normal
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1804800
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 300000
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 2208000
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 652800
+    write /sys/class/kgsl/kgsl-3d0/max_gpuclk 700000000
+    write /sys/class/kgsl/kgsl-3d0/devfreq/min_freq 180000000
+    write /sys/class/kgsl/kgsl-3d0/force_bus_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_rail_on 0
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost_enable 1
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/down_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/iowait_boost_enable 1
+    write /dev/stune/top-app/schedtune.boost 10
+    write /dev/stune/top-app/schedtune.prefer_idle 1
+    write /dev/stune/foreground/schedtune.boost 0
+    write /sys/block/sda/queue/scheduler cfq
+
+on property:sys.boot_completed=1 && property:persist.sys.carbon.power_mode=normal
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1804800
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 300000
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 2208000
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 652800
+    write /sys/class/kgsl/kgsl-3d0/max_gpuclk 700000000
+    write /sys/class/kgsl/kgsl-3d0/devfreq/min_freq 180000000
+    write /sys/class/kgsl/kgsl-3d0/force_bus_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_rail_on 0
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost_enable 1
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/up_rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/down_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/iowait_boost_enable 1
+    write /dev/stune/top-app/schedtune.boost 10
+    write /dev/stune/top-app/schedtune.prefer_idle 1
+    write /dev/stune/foreground/schedtune.boost 0
+    write /sys/block/sda/queue/scheduler cfq
 
 on property:persist.sys.carbon.power_mode=performance
-    exec_background -- /system/bin/sh /system/bin/carbon_power_engine performance
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1804800
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 1017600
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 2208000
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 1324800
+    write /sys/class/kgsl/kgsl-3d0/max_gpuclk 700000000
+    write /sys/class/kgsl/kgsl-3d0/devfreq/min_freq 430000000
+    write /sys/class/kgsl/kgsl-3d0/min_pwrlevel 0
+    write /sys/class/kgsl/kgsl-3d0/force_bus_on 1
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 1
+    write /sys/class/kgsl/kgsl-3d0/force_rail_on 1
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 0
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost_enable 1
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/up_rate_limit_us 0
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/down_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/iowait_boost_enable 1
+    write /dev/stune/top-app/schedtune.boost 15
+    write /dev/stune/top-app/schedtune.prefer_idle 1
+    write /dev/stune/foreground/schedtune.boost 10
+    write /sys/block/sda/queue/scheduler cfq
+
+on property:sys.boot_completed=1 && property:persist.sys.carbon.power_mode=performance
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1804800
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 1017600
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq 2208000
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq 1324800
+    write /sys/class/kgsl/kgsl-3d0/max_gpuclk 700000000
+    write /sys/class/kgsl/kgsl-3d0/devfreq/min_freq 430000000
+    write /sys/class/kgsl/kgsl-3d0/min_pwrlevel 0
+    write /sys/class/kgsl/kgsl-3d0/force_bus_on 1
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 1
+    write /sys/class/kgsl/kgsl-3d0/force_rail_on 1
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 0
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/iowait_boost_enable 1
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/up_rate_limit_us 0
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/down_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpufreq/policy6/schedutil/iowait_boost_enable 1
+    write /dev/stune/top-app/schedtune.boost 15
+    write /dev/stune/top-app/schedtune.prefer_idle 1
+    write /dev/stune/foreground/schedtune.boost 10
+    write /sys/block/sda/queue/scheduler cfq
 
 # OTA Recovery Auto-Install Trigger
 on property:persist.sys.unica.install_update=*

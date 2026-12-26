@@ -235,6 +235,25 @@ if [ -f "$WORK_DIR/vendor/etc/selinux/vendor_sepolicy.cil" ]; then
 fi
 LOG_STEP_OUT
 
+LOG_STEP_IN "- Permitting init writes for UN1CA Performance Profile in SELinux policy"
+if [ -f "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil" ]; then
+    if ! grep -qF "(allow init sysfs_devices_system_cpu (file (read write getattr open)))" "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"; then
+        echo "(allow init sysfs_devices_system_cpu (file (read write getattr open)))" >> "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"
+    fi
+    if ! grep -qF "(allow init proc_watermark_scale_factor (file (write open)))" "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"; then
+        echo "(allow init proc_watermark_scale_factor (file (write open)))" >> "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"
+    fi
+fi
+if [ -f "$WORK_DIR/vendor/etc/selinux/vendor_sepolicy.cil" ]; then
+    if ! grep -qF "(allow init_30_0 vendor_sysfs_kgsl (file (read write getattr open)))" "$WORK_DIR/vendor/etc/selinux/vendor_sepolicy.cil"; then
+        echo "(allow init_30_0 vendor_sysfs_kgsl (file (read write getattr open)))" >> "$WORK_DIR/vendor/etc/selinux/vendor_sepolicy.cil"
+    fi
+    if ! grep -qF "(allow init_30_0 sysfs_devices_system_cpu_30_0 (file (read write getattr open)))" "$WORK_DIR/vendor/etc/selinux/vendor_sepolicy.cil"; then
+        echo "(allow init_30_0 sysfs_devices_system_cpu_30_0 (file (read write getattr open)))" >> "$WORK_DIR/vendor/etc/selinux/vendor_sepolicy.cil"
+    fi
+fi
+LOG_STEP_OUT
+
 LOG_STEP_IN "- Patching libstagefright to prevent fortify fread abort during video encoding"
 python3 - << 'EOF'
 import os
