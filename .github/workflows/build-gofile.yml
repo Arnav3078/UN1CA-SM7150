@@ -11,7 +11,7 @@ on:
       build_type:
         description: "ROM Variant"
         required: true
-        default: "decrypted"
+        default: "both"
         type: choice
         options:
           - "decrypted"
