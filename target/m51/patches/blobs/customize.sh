@@ -163,6 +163,36 @@ else:
     data[fn_fo + idx:fn_fo + idx + 8] = repl
     open(path, "wb").write(data)
     print(f"Patched addConsumerUsageBits at fo={fn_fo + idx:#x} (va={fn_va + idx:#x})")
+
+# Unlock 1920x1080@60fps (CEA index 8, bitmask 0x180 = 1080p30 | 1080p60) across all 3 codecs
+vf_va = vf_sz = None
+for o in range(dynsym[4], dynsym[4] + dynsym[5], 16):
+    st_name, st_value, st_size = struct.unpack_from("<III", data, o)
+    if strtab[st_name:strtab.index(b"\x00", st_name)] == b"_ZN7android12VideoFormats25setSupportingVideoFormatsEb":
+        vf_va, vf_sz = st_value & ~1, st_size
+        break
+if vf_va is None:
+    raise SystemExit("setSupportingVideoFormats symbol not found in libremotedisplay_wfd.so")
+vf_fo = next(s[4] + (vf_va - s[3]) for s in secs if s[3] <= vf_va < s[3] + s[5])
+vf_orig = bytes.fromhex("00220723d0f80819a0f8209941f08001c0f80819")
+vf_repl = bytes.fromhex("00220823d0f80819a0f8209941f4c071c0f80819")
+vf_chunk = bytes(data[vf_fo:vf_fo + vf_sz])
+if vf_repl in vf_chunk and vf_orig not in vf_chunk:
+    print("setSupportingVideoFormats 1080p60 already patched.")
+else:
+    patched = 0
+    pos = 0
+    while True:
+        idx = bytes(data[vf_fo:vf_fo + vf_sz]).find(vf_orig, pos)
+        if idx < 0:
+            break
+        data[vf_fo + idx:vf_fo + idx + len(vf_orig)] = vf_repl
+        patched += 1
+        pos = idx + len(vf_orig)
+    if patched != 3:
+        raise SystemExit(f"Expected 3 codec blocks in setSupportingVideoFormats, patched {patched}")
+    open(path, "wb").write(data)
+    print(f"Patched {patched} codec blocks for 1080p60 in setSupportingVideoFormats.")
 PYPATCH
 fi
 # Force-disable HDCP in WFD (knoxpatch is disabled on M51, so wlan.wfd.hdcp was unset,
