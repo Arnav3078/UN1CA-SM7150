@@ -127,5 +127,45 @@ if [ -f "$WORK_DIR/system/system/lib/libremotedisplay_wfd.so" ]; then
         fi
         patchelf --add-needed libremotedisplay_shim.so "$WORK_DIR/system/system/lib/libremotedisplay_wfd.so"
     fi
+    # Patch r9qxxx PlaybackSession::addConsumerUsageBits() for Android 17 libgui ABI:
+    # vtable+0x7c shifted from getConsumerUsage() to getUniqueId(), ORing the 64-bit
+    # BufferQueue ID (pid << 32) into mConsumerUsageBits and causing Gralloc4 to reject
+    # every virtual display frame with -22 (grey screen on Wireless DeX / Smart View).
+    python3 - "$WORK_DIR/system/system/lib/libremotedisplay_wfd.so" << 'PYPATCH'
+import struct, sys
+path = sys.argv[1]
+data = bytearray(open(path, "rb").read())
+e_shoff = struct.unpack_from("<I", data, 32)[0]
+e_shentsize, e_shnum, _ = struct.unpack_from("<HHH", data, 46)
+secs = [struct.unpack_from("<10I", data, e_shoff + i * e_shentsize) for i in range(e_shnum)]
+dynsym = [s for s in secs if s[1] == 11][0]
+dynstr = secs[dynsym[6]]
+strtab = data[dynstr[4]:dynstr[4] + dynstr[5]]
+target = b"_ZN7android17WifiDisplaySource15PlaybackSession20addConsumerUsageBitsERNS_2spINS_18SurfaceMediaSourceEEEy"
+fn_va = fn_sz = None
+for o in range(dynsym[4], dynsym[4] + dynsym[5], 16):
+    st_name, st_value, st_size = struct.unpack_from("<III", data, o)
+    if strtab[st_name:strtab.index(b"\x00", st_name)] == target:
+        fn_va, fn_sz = st_value & ~1, st_size
+        break
+if fn_va is None:
+    raise SystemExit("addConsumerUsageBits symbol not found in libremotedisplay_wfd.so")
+fn_fo = next(s[4] + (fn_va - s[3]) for s in secs if s[3] <= fn_va < s[3] + s[5])
+orig = bytes.fromhex("e26f06a928469047")  # ldr r2,[r4,#0x7c]; add r1,sp,#0x18; mov r0,r5; blx r2
+repl = bytes.fromhex("00200690079000bf")  # movs r0,#0; str r0,[sp,#0x18]; str r0,[sp,#0x1c]; nop
+chunk = bytes(data[fn_fo:fn_fo + fn_sz])
+if repl in chunk:
+    print("addConsumerUsageBits already patched.")
+else:
+    idx = chunk.find(orig)
+    if idx < 0:
+        raise SystemExit("Expected call sequence not found in addConsumerUsageBits")
+    data[fn_fo + idx:fn_fo + idx + 8] = repl
+    open(path, "wb").write(data)
+    print(f"Patched addConsumerUsageBits at fo={fn_fo + idx:#x} (va={fn_va + idx:#x})")
+PYPATCH
 fi
+# Force-disable HDCP in WFD (knoxpatch is disabled on M51, so wlan.wfd.hdcp was unset,
+# causing remotedisplay to select OMX.qcom.video.encoder.avc.secure which fails with -1010).
+SET_PROP "system" "wlan.wfd.hdcp" "disable"
 LOG_STEP_OUT
