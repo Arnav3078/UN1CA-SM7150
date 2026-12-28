@@ -1,0 +1,70 @@
+#!/system/bin/sh
+# Read-only hardware telemetry snapshot for built-in Storage Test (Wear Level Insight).
+# Strictly read-only: no block device writes, no dd, no root shell exposed to apps.
+
+TYPE=""
+NODES=""
+HEX=""
+
+# 1. eMMC life_time
+for f in /dev/block/mmcblk0/device/life_time*; do
+    if [ -r "$f" ]; then
+        TYPE="eMMC"
+        NODES="${NODES:+$NODES }$f"
+        v="$(cat "$f" 2>/dev/null | tr '\r\n\t' '   ')"
+        HEX="${HEX:+$HEX }$v"
+    fi
+done
+
+# 2. UFS health_descriptor (SM7150 / M51 fast path)
+if [ -z "$HEX" ]; then
+    for d in /sys/devices/platform/soc/*.ufshc/health_descriptor /sys/devices/platform/*.ufshc/health_descriptor; do
+        [ -d "$d" ] || continue
+        for f in "$d"/life_time* "$d"/lifetime*; do
+            if [ -r "$f" ]; then
+                TYPE="UFS"
+                NODES="${NODES:+$NODES }$f"
+                v="$(cat "$f" 2>/dev/null | tr '\r\n\t' '   ')"
+                HEX="${HEX:+$HEX }$v"
+            fi
+        done
+    done
+fi
+
+# 3. Generic fallback scan under /sys/devices/
+if [ -z "$HEX" ]; then
+    for f in $(find /sys/devices/ -maxdepth 8 -type f \( -name 'life_time*' -o -name 'lifetime*' \) 2>/dev/null | head -n 4); do
+        if [ -r "$f" ]; then
+            TYPE="UFS"
+            NODES="${NODES:+$NODES }$f"
+            v="$(cat "$f" 2>/dev/null | tr '\r\n\t' '   ')"
+            HEX="${HEX:+$HEX }$v"
+        fi
+    done
+fi
+
+# Normalize whitespace and trim to fit Android PROP_VALUE_MAX (91 chars)
+set -- $HEX
+HEX="$*"
+HEX="$(printf '%s' "$HEX" | cut -c1-90)"
+
+set -- $NODES
+NODE_A="$(printf '%s' "${1:-}" | cut -c1-90)"
+NODE_B="$(printf '%s' "${2:-}" | cut -c1-90)"
+
+[ -n "$TYPE" ] && setprop sys.unica.wli.type "$TYPE"
+[ -n "$HEX" ] && setprop sys.unica.wli.hex "$HEX"
+[ -n "$NODE_A" ] && setprop sys.unica.wli.node_a "$NODE_A"
+[ -n "$NODE_B" ] && setprop sys.unica.wli.node_b "$NODE_B"
+
+if [ -r /sys/class/power_supply/battery/charge_full ]; then
+    CF="$(cat /sys/class/power_supply/battery/charge_full 2>/dev/null | tr -cd '0-9' | cut -c1-4)"
+    [ -n "$CF" ] && setprop sys.unica.wli.charge_full "$CF"
+fi
+
+if [ -r /sys/class/kgsl/kgsl-3d0/gpu_model ]; then
+    GPU="$(cat /sys/class/kgsl/kgsl-3d0/gpu_model 2>/dev/null | tr -d '\r\n' | cut -c1-90)"
+    [ -n "$GPU" ] && setprop sys.unica.wli.gpu_model "$GPU"
+fi
+
+exit 0

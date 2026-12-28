@@ -1,0 +1,4 @@
+id=storagetest
+name=Storage Test
+author=Arnav
+description=Integrates Wear Level Insight (read-only rootless mode) under Settings -> Advanced features -> Storage Test.

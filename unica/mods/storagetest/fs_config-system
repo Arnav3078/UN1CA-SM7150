@@ -1,0 +1,9 @@
+system 0 0 755 capabilities=0x0
+system/bin 0 2000 751 capabilities=0x0
+system/bin/unica_storage_health 0 2000 755 capabilities=0x0
+system/etc 0 0 755 capabilities=0x0
+system/etc/init 0 0 755 capabilities=0x0
+system/etc/init/unica_storage_health.rc 0 0 644 capabilities=0x0
+system/priv-app 0 0 755 capabilities=0x0
+system/priv-app/WearLevelInsight 0 0 755 capabilities=0x0
+system/priv-app/WearLevelInsight/WearLevelInsight.apk 0 0 644 capabilities=0x0
