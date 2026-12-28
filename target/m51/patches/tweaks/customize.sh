@@ -81,14 +81,7 @@ LOG_STEP_IN "- Removing WAV 32-bit PCM support"
 SET_PROP "system" "media.extractor.sec.pcm-32bit" --delete
 LOG_STEP_OUT
 
-LOG_STEP_IN "- Replacing default zram size with 0"
-if [ -f "$WORK_DIR/vendor/etc/fstab.ramplus" ]; then
-    EVAL "sed -i -E 's/zramsize=[^\"]*,/zramsize=0,/' \"$WORK_DIR/vendor/etc/fstab.ramplus\""
-fi
-if [ -f "$WORK_DIR/vendor/etc/fstab.emmc" ]; then
-    EVAL "sed -i -E 's/zramsize=[^\"]*/zramsize=0/' \"$WORK_DIR/vendor/etc/fstab.emmc\""
-fi
-LOG_STEP_OUT
+# Keep stock ZRAM enabled (matches vm.swappiness=100 for better multitasking on 6/8GB M51)
 
 if [[ "$BUILD_TYPE" == "-decrypted" ]]; then
     LOG_STEP_IN "- Setting unencrypted ROM properties"
