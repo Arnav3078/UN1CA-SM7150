@@ -7,3 +7,5 @@ system/etc/init/unica_storage_health.rc 0 0 644 capabilities=0x0
 system/priv-app 0 0 755 capabilities=0x0
 system/priv-app/WearLevelInsight 0 0 755 capabilities=0x0
 system/priv-app/WearLevelInsight/WearLevelInsight.apk 0 0 644 capabilities=0x0
+system/etc/sysconfig 0 0 755 capabilities=0x0
+system/etc/sysconfig/allowed-system-preload-storagetest.xml 0 0 644 capabilities=0x0

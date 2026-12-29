@@ -7,3 +7,5 @@
 /system/priv-app u:object_r:system_file:s0
 /system/priv-app/WearLevelInsight u:object_r:system_file:s0
 /system/priv-app/WearLevelInsight/WearLevelInsight\.apk u:object_r:system_file:s0
+/system/etc/sysconfig u:object_r:system_file:s0
+/system/etc/sysconfig/allowed-system-preload-storagetest\.xml u:object_r:system_file:s0

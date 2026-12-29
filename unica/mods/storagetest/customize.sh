@@ -3,6 +3,7 @@ LOG_STEP_IN "- Adding built-in Storage Test (Wear Level Insight)"
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/bin/unica_storage_health" 0 2000 755 "u:object_r:unica_wli_exec:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/etc/init/unica_storage_health.rc" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/priv-app/WearLevelInsight/WearLevelInsight.apk" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH" "system" "system/etc/sysconfig/allowed-system-preload-storagetest.xml" 0 0 644 "u:object_r:system_file:s0"
 
 PROP_CTX="$WORK_DIR/system/system/etc/selinux/plat_property_contexts"
 if [ -f "$PROP_CTX" ] && ! grep -qF "sys.unica.wli." "$PROP_CTX"; then
