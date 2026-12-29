@@ -335,6 +335,11 @@ LOG_STEP_OUT
 # <Include> tags across all media_codecs*.xml causes MediaCodecListGenerator to
 # fail (empty 16-byte codec list), breaking playback, thumbnails, and video uploads.
 
+LOG_STEP_IN "- Silencing SatelliteController logcat spam (no satellite hardware on M51)"
+SET_PROP "system" "persist.log.tag.SatelliteController" "E"
+SET_PROP "system" "persist.log.tag.TelephonyConfigUpdateInstallReceiver" "E"
+LOG_STEP_OUT
+
 LOG_STEP_IN "- Fixing NFC persistence across reboot"
 mkdir -p "$WORK_DIR/system/system/etc/init"
 cat << 'EOF' > "$WORK_DIR/system/system/etc/init/nfc_persist.rc"
