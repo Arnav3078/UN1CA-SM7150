@@ -19,7 +19,7 @@ def patch_launcher(apk_path, sec_dir):
             z.extract("classes.dex", temp_dir)
 
         smali1_dir = os.path.join(temp_dir, "smali1")
-        subprocess.check_call(["baksmali", "d", classes1_dex, "-o", smali1_dir])
+        subprocess.check_call(["baksmali", "d", "-a", "29", classes1_dex, "-o", smali1_dir])
 
         rune_path = os.path.join(smali1_dir, "com", "honeyspace", "common", "Rune.smali")
         with open(rune_path, "r", encoding="utf-8") as f:
@@ -34,7 +34,7 @@ def patch_launcher(apk_path, sec_dir):
         with open(rune_path, "w", encoding="utf-8") as f:
             f.write(rune)
 
-        subprocess.check_call(["smali", "a", smali1_dir, "-o", classes1_dex])
+        subprocess.check_call(["smali", "a", "-a", "29", smali1_dir, "-o", classes1_dex])
         subprocess.check_call(["zip", "-j", "-u", apk_path, classes1_dex])
         subprocess.call(
             ["zip", "-d", apk_path, "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.MF"],

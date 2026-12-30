@@ -42,7 +42,7 @@ def patch_launcher_dex_tile(apk_path, sec_dir):
 
         dex_path = os.path.join(temp_dir, target_dex)
         smali_dir = os.path.join(temp_dir, "smali")
-        subprocess.check_call(["baksmali", "d", dex_path, "-o", smali_dir])
+        subprocess.check_call(["baksmali", "d", "-a", "29", dex_path, "-o", smali_dir])
 
         hits = find_dp_dex_files(smali_dir)
         if not hits:
@@ -66,7 +66,7 @@ def patch_launcher_dex_tile(apk_path, sec_dir):
         if not patched:
             raise RuntimeError("Failed to patch 'Do not Supports dp' return value")
 
-        subprocess.check_call(["smali", "a", smali_dir, "-o", dex_path])
+        subprocess.check_call(["smali", "a", "-a", "29", smali_dir, "-o", dex_path])
         subprocess.check_call(["zip", "-j", "-u", apk_path, dex_path])
         subprocess.call(
             ["zip", "-d", apk_path, "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.MF"],

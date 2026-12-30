@@ -31,7 +31,7 @@ def patch_gallery_private_album(apk_path, sec_dir):
 
         dex_path = os.path.join(temp_dir, target_dex)
         smali_dir = os.path.join(temp_dir, "smali")
-        subprocess.check_call(["baksmali", "d", dex_path, "-o", smali_dir])
+        subprocess.check_call(["baksmali", "d", "-a", "29", dex_path, "-o", smali_dir])
 
         # 1. Make KeepStorage100Impl public so PassStorageHolder (different package) can instantiate it
         ks_path = os.path.join(
@@ -82,7 +82,7 @@ def patch_gallery_private_album(apk_path, sec_dir):
 
         print(f"- Patched Gallery Private Album storage in {target_dex} -> KeepStorage100Impl (/data/sec/gallery/secured)")
 
-        subprocess.check_call(["smali", "a", smali_dir, "-o", dex_path])
+        subprocess.check_call(["smali", "a", "-a", "29", smali_dir, "-o", dex_path])
         subprocess.check_call(["zip", "-j", "-u", apk_path, dex_path])
         subprocess.call(
             ["zip", "-d", apk_path, "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.MF"],

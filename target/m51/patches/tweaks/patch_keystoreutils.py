@@ -11,7 +11,7 @@ def patch_keystoreutils(jar_path):
         shutil.rmtree(dis_dir)
     os.makedirs(dis_dir, exist_ok=True)
 
-    subprocess.run(["baksmali", "d", jar_path, "-o", dis_dir], check=True)
+    subprocess.run(["baksmali", "d", "-a", "29", jar_path, "-o", dis_dir], check=True)
 
     target_smali = f"{dis_dir}/com/samsung/android/security/keystore/AttestParameterSpec.smali"
     if not os.path.exists(target_smali):
@@ -36,7 +36,7 @@ def patch_keystoreutils(jar_path):
         f.write(code)
 
     tmp_dex = "/tmp/keystore_classes.dex"
-    subprocess.run(["smali", "a", dis_dir, "-o", tmp_dex], check=True)
+    subprocess.run(["smali", "a", "-a", "29", dis_dir, "-o", tmp_dex], check=True)
 
     # Update in jar
     tmp_jar_dir = "/tmp/keystore_jar"
