@@ -62,3 +62,25 @@ ui_print("Flashing firmwares...");
   delete_recursive("/metadata/bootstat");
   delete("/data/log/power_off_reset_reason.txt");
   delete("/data/log/prev_dump.log");
+
+ui_print("****************************************");
+ui_print("Kernel Selection:");
+ui_print("  [Vol UP]   = LostPrime KernelSU (KSU)");
+ui_print("  [Vol DOWN] = LostPrime Non-KSU");
+ui_print("Waiting 15s (defaults to KSU)...");
+package_extract_file("select_kernel.sh", "/tmp/select_kernel.sh");
+run_program("/sbin/sh", "/tmp/select_kernel.sh");
+ifelse(
+  file_getprop("/tmp/kernel_choice", "kernel") == "nonksu",
+  (
+    ui_print("-> Selected: Non-KSU kernel");
+    ui_print("Installing Non-KSU boot.img...");
+    package_extract_file("boot-nonksu.img", "/dev/block/by-name/boot");
+    ui_print("Installing Non-KSU dtbo.img...");
+    package_extract_file("dtbo-nonksu.img", "/dev/block/by-name/dtbo")
+  ),
+  (
+    ui_print("-> Selected: KernelSU (KSU) kernel")
+  )
+);
+delete("/tmp/select_kernel.sh", "/tmp/kernel_choice");

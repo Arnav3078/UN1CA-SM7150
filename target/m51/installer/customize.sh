@@ -20,3 +20,20 @@ if [ -f "$TMP_DIR/vbmeta.img" ]; then
 fi
 
 LOG_STEP_OUT
+
+LOG_STEP_IN "- Bundling Non-KSU kernel option for recovery selector"
+NONKSU_DIR="${OUT_DIR:-${SRC_DIR:-/home/arnav/UN1CA-4.0-M51}/out}/target/${TARGET_CODENAME:-m51}/nonksu"
+if [ ! -f "$NONKSU_DIR/boot-nonksu.img" ]; then
+    LOGE "Missing $NONKSU_DIR/boot-nonksu.img (kernel patch must run before building zip)"
+    exit 1
+fi
+EVAL "cp -af \"$NONKSU_DIR/boot-nonksu.img\" \"$TMP_DIR/boot-nonksu.img\""
+if [ -f "$NONKSU_DIR/dtbo-nonksu.img" ]; then
+    EVAL "cp -af \"$NONKSU_DIR/dtbo-nonksu.img\" \"$TMP_DIR/dtbo-nonksu.img\""
+elif [ -f "$TMP_DIR/dtbo.img" ]; then
+    EVAL "cp -af \"$TMP_DIR/dtbo.img\" \"$TMP_DIR/dtbo-nonksu.img\""
+else
+    LOGE "Missing dtbo-nonksu.img and fallback dtbo.img"
+    exit 1
+fi
+LOG_STEP_OUT
