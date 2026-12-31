@@ -81,7 +81,11 @@ LOG_STEP_IN "- Removing WAV 32-bit PCM support"
 SET_PROP "system" "media.extractor.sec.pcm-32bit" --delete
 LOG_STEP_OUT
 
-# Keep stock ZRAM enabled (matches vm.swappiness=100 for better multitasking on 6/8GB M51)
+LOG_STEP_IN "- Disabling RAM Plus (keeping regular fstab.emmc ZRAM enabled)"
+if [ -f "$WORK_DIR/vendor/etc/fstab.ramplus" ]; then
+    EVAL "sed -i -E 's/zramsize=[^\",[:space:]]+/zramsize=0/' \"$WORK_DIR/vendor/etc/fstab.ramplus\""
+fi
+LOG_STEP_OUT
 
 if [[ "$BUILD_TYPE" == "-decrypted" ]]; then
     LOG_STEP_IN "- Setting unencrypted ROM properties"
@@ -211,6 +215,27 @@ DELETE_FROM_WORK_DIR "system_ext" "bin/qccsyshal_aidl-service" || true
 DELETE_FROM_WORK_DIR "system_ext" "etc/init/vendor.qti.hardware.qccsyshal@1.2-service.rc" || true
 DELETE_FROM_WORK_DIR "system_ext" "etc/init/vendor.qti.qccsyshal_aidl-service.rc" || true
 DELETE_FROM_WORK_DIR "system_ext" "etc/permissions/com.qti.qcc.vendor_qcc.xml" || true
+python3 - "$WORK_DIR" <<'QCCEOF'
+import glob, os, re, sys
+work_dir = sys.argv[1]
+patterns = [
+    os.path.join(work_dir, "system_ext", "etc", "vintf", "manifest*.xml"),
+    os.path.join(work_dir, "system_ext", "etc", "vintf", "manifest", "*.xml"),
+    os.path.join(work_dir, "vendor", "etc", "vintf", "manifest*.xml"),
+    os.path.join(work_dir, "vendor", "etc", "vintf", "manifest", "*.xml"),
+]
+hal_re = re.compile(r'[ \t]*<hal\b[^>]*>\s*<name>vendor\.qti\.hardware\.qccsyshal</name>.*?</hal>\s*\n?', re.DOTALL)
+for pat in patterns:
+    for xml_path in sorted(glob.glob(pat)):
+        if not os.path.isfile(xml_path):
+            continue
+        data = open(xml_path, "r", encoding="utf-8", errors="replace").read()
+        new_data, n = hal_re.subn("", data)
+        if n:
+            with open(xml_path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(new_data)
+            print(f"Removed {n} qccsyshal entry(ies) from {os.path.relpath(xml_path, work_dir)}")
+QCCEOF
 LOG_STEP_OUT
 
 LOG_STEP_IN "- Permitting Developer Options in SELinux policy"
@@ -336,8 +361,8 @@ LOG_STEP_OUT
 # fail (empty 16-byte codec list), breaking playback, thumbnails, and video uploads.
 
 LOG_STEP_IN "- Silencing SatelliteController logcat spam (no satellite hardware on M51)"
-SET_PROP "system" "persist.log.tag.SatelliteController" "E"
-SET_PROP "system" "persist.log.tag.TelephonyConfigUpdateInstallReceiver" "E"
+SET_PROP "system" "persist.log.tag.SatelliteController" "S"
+SET_PROP "system" "persist.log.tag.TelephonyConfigUpdateInstallReceiver" "S"
 LOG_STEP_OUT
 
 LOG_STEP_IN "- Fixing NFC persistence across reboot"
