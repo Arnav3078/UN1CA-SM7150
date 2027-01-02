@@ -215,6 +215,10 @@ DELETE_FROM_WORK_DIR "system_ext" "bin/qccsyshal_aidl-service" || true
 DELETE_FROM_WORK_DIR "system_ext" "etc/init/vendor.qti.hardware.qccsyshal@1.2-service.rc" || true
 DELETE_FROM_WORK_DIR "system_ext" "etc/init/vendor.qti.qccsyshal_aidl-service.rc" || true
 DELETE_FROM_WORK_DIR "system_ext" "etc/permissions/com.qti.qcc.vendor_qcc.xml" || true
+DELETE_FROM_WORK_DIR "system_ext" "etc/vintf/manifest/vendor.qti.qccsyshal_aidl-service.xml" || true
+# Remove S23 AIDL GNSS bridge (M51 uses HIDL android.hardware.gnss@2.1-service-qti); prevents 3x/s ILocAidlGnss spam
+DELETE_FROM_WORK_DIR "system_ext" "bin/loc_sys_service" || true
+DELETE_FROM_WORK_DIR "system_ext" "etc/init/loc_sys_service.rc" || true
 python3 - "$WORK_DIR" <<'QCCEOF'
 import glob, os, re, sys
 work_dir = sys.argv[1]
